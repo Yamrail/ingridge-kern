@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ingridge Kern — Live Falsifiable Showcase Dashboard</title>
+<style>
+  :root { --bg:#0b1020; --card:#131b31; --border:#253359; --text:#e8eefc; --muted:#9fb0d6; --green:#22c55e; --blue:#38bdf8; --amber:#f59e0b; --red:#ef4444; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  header { padding:20px 28px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#0f172a; }
+  h1 { margin:0; font-size:20px; }
+  .sub { color:var(--muted); font-size:13px; }
+  .btn { background:#1e293b; color:var(--text); border:1px solid var(--border); padding:6px 12px; border-radius:6px; cursor:pointer; font-size:13px; }
+  .btn:hover { border-color:var(--blue); }
+  main { max-width:1200px; margin:0 auto; padding:22px; display:grid; gap:18px; }
+  .panel { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+  .panel h2 { margin:0 0 12px; font-size:16px; border-bottom:1px solid var(--border); padding-bottom:8px; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; letter-spacing:.03em; }
+  .b-live { background:#14532d; color:#86efac; border:1px solid #22c55e; }
+  .b-off { background:#0c4a6e; color:#7dd3fc; border:1px solid #38bdf8; }
+  .b-sim { background:#78350f; color:#fde68a; border:1px solid #f59e0b; }
+  .b-unk { background:#7f1d1d; color:#fca5a5; border:1px solid #ef4444; }
+  .zones { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+  .zone { background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:14px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; }
+  .card { background:#0f172a; border:1px solid var(--border); border-radius:8px; padding:14px; }
+  .kv { font-family:ui-monospace,Consolas,monospace; font-size:12.5px; color:#cbd5e1; margin:6px 0; }
+  details { margin-top:8px; }
+  summary { cursor:pointer; color:var(--blue); font-size:12.5px; }
+  pre { background:#020617; border:1px solid #1e293b; border-radius:6px; padding:10px; overflow:auto; max-height:240px; font-size:11.5px; color:#a5f3fc; white-space:pre-wrap; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th,td { text-align:left; padding:8px; border-bottom:1px solid var(--border); }
+  th { color:var(--muted); font-weight:600; }
+  .ja { display:none; }
+  body.lang-ja .en { display:none; }
+  body.lang-ja .ja { display:inline; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Ingridge Kern — <span class="en">Live Falsifiable Showcase</span><span class="ja">反証可能ライブショーケース</span></h1>
+    <div class="sub">Governance: <b>HOLD / HUMAN_ONLY</b> · Mode: <b id="run-mode"></b> · Run UTC: <b id="run-utc"></b> · Zero External CDN</div>
+  </div>
+  <div>
+    <button class="btn" onclick="document.body.classList.toggle('lang-ja')">EN / 日本語</button>
+  </div>
+</header>
+<main>
+  <section class="panel">
+    <h2>1. <span class="en">3-Zone Architecture &amp; Live Assurance Status</span><span class="ja">3 ゾーン構成と今回の実測ステータス</span></h2>
+    <div class="zones" id="zones"></div>
+  </section>
+  <section class="panel">
+    <h2>2. <span class="en">Act 0 – Act 4 Live Measured Cards (Click to Inspect Raw Logs)</span><span class="ja">Act 0〜Act 4 ライブ実測カード（クリックで生ログ展開）</span></h2>
+    <div class="cards" id="act-cards"></div>
+  </section>
+  <section class="panel">
+    <h2>3. <span class="en">Honest Disclosure: Losing Conditions &amp; Self-Discovered Counterexample History</span><span class="ja">正直開示：負け条件・自己欠陥発見史</span></h2>
+    <table>
+      <thead><tr><th>Item</th><th>Category</th><th>Honest Disclosure</th></tr></thead>
+      <tbody>
+        <tr><td><b>W1 / P1 / K6 Sequential Wins</b></td><td>Losing Condition</td><td>Scalar/sequential paths outperform SIMD &amp; threaded pipelines on small workloads.</td></tr>
+        <tr><td><b>Dynamic pthread Valley &amp; L1d</b></td><td>Losing Condition</td><td>Dynamic thread creation incurs synchronization overhead; LUTs consume bounded L1d cache.</td></tr>
+        <tr><td><b>R002 ACC_MODE(3)==6</b></td><td>Self-Caught Defect (Fixed)</td><td>Caught 53,760 mismatches / 5,376 Fail-Open transitions; fixed &amp; verified at 0 / 4,194,309.</td></tr>
+        <tr><td><b>CE-07 (R003.5 Placeholder)</b></td><td>Self-Caught Defect (Fixed)</td><td>Replaced placeholder opcode=0/flags=0 with real CO-RE BPF_CORE_READ on io_uring_submit_req.</td></tr>
+        <tr><td><b>CE-91-01 (R002.5 Silent Drop)</b></td><td>Self-Caught Defect (Fixed v3)</td><td>Added ik_r002_5_stats PERCPU atomic drop counter in R002.5 v3 (live drops verified in Act 3).</td></tr>
+        <tr><td><b>CE-91-02 (S91-08 Dup Attach)</b></td><td>Verification-Spec Reclassification</td><td>Reclassified under CCF-11 (BPF LSM permits multi-link); operational guard verified in Act 4.</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="panel">
+    <h2>4. <span class="en">Six Preserved EXPLICIT_UNKNOWN Items (Unverified — Never Promoted to PASS)</span><span class="ja">残余 6 件の EXPLICIT_UNKNOWN（未検証・PASS 昇格禁止）</span></h2>
+    <table id="unknown-tbl"><thead><tr><th>ID</th><th>Badge</th><th>Unverified Boundary</th></tr></thead><tbody></tbody></table>
+  </section>
+</main>
+<script id="live-data" type="application/json">{"schema_version": "1.0", "task_id": "INGRIDGE_KERN_R010_1_LIVE_FALSIFIABLE_DEMO_SHOWCASE", "mode": "full", "governance_status": "HOLD", "human_gate": "HUMAN_ONLY", "acts": {"act0": {"act": "ACT_0", "badge": "LIVE_OBSERVED", "status": "PASS", "elapsed_ms": 2583.05, "utc": "2026-12-22T15:18:17.171474+00:00", "jst": "2026-12-23T00:18:17.171474+09:00", "wsl_env": ["Linux build-host-redacted 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux", "model name\t: Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz", "wsl"], "r010_manifest": {"manifest_sha256": "f07cabce4e1f9bab6e9f70036fe71e170b45dea86fba0dbc6b8ed64d62ff477b", "expected_sha256": "f07cabce4e1f9bab6e9f70036fe71e170b45dea86fba0dbc6b8ed64d62ff477b", "manifest_match": true, "entries_ok": 149, "entries_total": 149}, "r009_2_manifest": {"manifest_sha256": "2af3b4c30b64770d44893014aa1d49aafe4abfdd5f04dd87d004df4e3a9d98ac", "expected_sha256": "2af3b4c30b64770d44893014aa1d49aafe4abfdd5f04dd87d004df4e3a9d98ac", "manifest_match": true, "entries_ok": 14, "entries_total": 14}, "raw_log": "=== ACT 0: LIVE INTEGRITY & IDENTITY CHECK ===\nUTC=2026-12-22T15:18:17.171474+00:00\nJST=2026-12-23T00:18:17.171474+09:00\nHOST=Windows-11-10.0.26300-SP0\nWSL_ENV:\nLinux build-host-redacted 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\nmodel name\t: Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz\nwsl\nR010_MANIFEST: f07cabce4e1f9bab6e9f70036fe71e170b45dea86fba0dbc6b8ed64d62ff477b (149/149 OK)\nR009_2_MANIFEST: 2af3b4c30b64770d44893014aa1d49aafe4abfdd5f04dd87d004df4e3a9d98ac (14/14 OK)\nACT_0_STATUS=PASS elapsed_ms=2583.05\n"}, "act1": {"act": "ACT_1", "badge": "LIVE_OBSERVED", "status": "PASS", "elapsed_ms": 2492.82, "states_verified": 4194309, "mismatches": 0, "lut_fnv1a_64": "0x837b3c9a1f2adb15", "rust_c_parity_tests_passed": 4, "raw_log": "=== ACT 1: MIT CLEAN-ROOM CORE 4,194,309-STATE PARITY ===\n   Compiling atg-open-flags v0.2.5 (/tmp/ik_demo_act1/crates/atg-open-flags)\n    Finished `release` profile [optimized] target(s) in 1.63s\n     Running unittests src/lib.rs (target/release/build/atg-open-flags/924decc69e4c3913/out/atg_open_flags-924decc69e4c3913)\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n     Running tests/exhaustive_parity.rs (target/release/build/atg-open-flags/e97866328d62ee1f/out/exhaustive_parity-e97866328d62ee1f)\n\nrunning 4 tests\ntest ce01_to_ce04_acc_mode_3_regression ... ok\ntest test_ag1_7_4_0_abi_exact_constants ... ok\ntest test_compact_lut_footprint_and_fnv1a_integrity ... ok\ntest test_exhaustive_4194309_states_rust_vs_c_parity ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s\n\n   Doc-tests atg_open_flags\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n\n\nACT_1_RC=0 elapsed_ms=2492.82\n"}, "act2": {"act": "ACT_2", "badge": "LIVE_OBSERVED", "status": "PASS", "elapsed_ms": 461.55, "memfd_pwrite_errno": 1, "memfd_mmap_rw_errno": 1, "ce_int_02_stale_rejected": true, "ce_int_03_bits_detected": "288/288", "ce_int_08_dup_seq_rejected": true, "bypassed": 0, "sigkill_epipe_errno": 32, "zone1_retained_epoch": 11, "raw_log": "=== ACT 2: UNIDIRECTIONAL memfd SEAL, 288-BIT TAMPER & SIGKILL ===\nMEMFD_SEALS: pwrite_rc=-1 pwrite_errno=1 mmap_rw_failed=1 mmap_rw_errno=1\nTAMPER_AND_REPLAY: ce_int_02_stale_rejected=1 ce_int_03_bits_detected=288/288 ce_int_08_dup_seq_rejected=1 bypassed=0\nSIGKILL_ZONE3: child_killed_sig=9 write_errno=32 (EPIPE=32) zone1_retained_epoch=11 intact=1\nACT_2_RC=0 elapsed_ms=461.55\n"}, "act3": {"act": "ACT_3", "badge": "LIVE_OBSERVED", "sim_badge": "SIMULATED", "status": "PASS", "elapsed_ms": 15870.71, "vm_uname_r": "7.4.0-gc912c0c963de", "vm_btf_sha256": "489466283b95fbb4f728fbf6d6185a02ce0bc59887a5ee1972fe564b586d80cb", "conservation": {"O1": 40000, "O2": 40000, "O3": 40000, "filtered": 0, "O4_dropped": 0, "O5_consumed": 40000, "exact": true}, "smp_4t": {"O1": 40000, "O3": 40000, "lost_updates": 0}, "flood_and_latch": {"dropped_delta": 18155, "post_flood_delivered": 20, "latch_before": 36310, "latch_after": 36310, "monotonic": true}, "composition_3prog": {"total_ops": 10000, "errno_drifts": 0}, "vm_dmesg_warnings": 0, "cross_zone_simulator_SIMULATED": {"badge": "SIMULATED", "evidence": "DROPPED", "os": "DEGRADED", "enforcement": "ENFORCED", "dropped": 18155}, "raw_log": "=== [ACT3_VM_IDENTITY] ===\nVM_UNAME_R=7.4.0-gc912c0c963de\nVM_BTF_SHA256=489466283b95fbb4f728fbf6d6185a02ce0bc59887a5ee1972fe564b586d80cb  /sys/kernel/btf/vmlinux\n=== [ACT3A_3_EBPF_ATTACH_AND_IO_URING] ===\n[    5.298369] NOTICE: Automounting of tracing to debugfs is deprecated and will be removed in 2030\n[    5.332667] bpftool (91) used greatest stack depth: 12544 bytes left\n--- bpftool prog show ---\n7: tracepoint  name handle_sys_enter_openat2  tag 7850204bd89d8219  gpl\n15: tracepoint  name handle_io_uring_submit_req  tag 402ca8e79e5c2230  gpl\n22: lsm  name ik_s4_socket_create  tag 1ef4c26a76bb62ff  gpl\n23: lsm  name ik_s4_task_prctl  tag a138dcc9ae50b710  gpl\n--- bpftool link show ---\n1: perf_event  prog 7  \n\ttracepoint sys_enter_openat2  \n2: perf_event  prog 15  \n\ttracepoint io_uring_submit_req  \n3: tracing  prog 22  \n\tprog_type lsm  attach_type lsm_mac  \n\ttarget_obj_id 1  target_btf_id 85319  \n4: tracing  prog 23  \n\tprog_type lsm  attach_type lsm_mac  \n\ttarget_obj_id 1  target_btf_id 85346  \nIO_URING_TRIGGERS: ok_nop=10 ok_drain_shadow_flagged=10 bad_op65_einval=10 bad_flag0x80_einval=10\n--- R003_5_STATS ---\n[{\n        \"key\": 0,\n        \"values\": [{\n                \"cpu\": 0,\n                \"value\": 0\n            },{\n                \"cpu\": 1,\n                \"value\": 20\n            },{\n                \"cpu\": 2,\n                \"value\": 0\n            },{\n                \"cpu\": 3,\n                \"value\": 0\n            }\n        ]\n    },{\n        \"key\": 1,\n        \"values\": [{\n                \"cpu\": 0,\n                \"value\": 0\n            },{\n                \"cpu\": 1,\n                \"value\": 10\n            },{\n                \"cpu\": 2,\n                \"value\": 0\n            },{\n                \"cpu\": 3,\n                \"value\": 0\n            }\n        ]\n    },{\n        \"key\": 2,\n        \"values\": [{\n                \"cpu\": 0,\n                \"value\": 0\n            },{\n                \"cpu\": 1,\n                \"value\": 0\n            },{\n                \"cpu\": 2,\n                \"value\": 0\n            },{\n                \"cpu\": 3,\n                \"value\": 0\n            }\n        ]\n    },{\n        \"key\": 3,\n        \"values\": [{\n                \"cpu\": 0,\n                \"value\": 0\n            },{\n                \"cpu\": 1,\n                \"value\": 0\n            },{\n                \"cpu\": 2,\n                \"value\": 0\n            },{\n                \"cpu\": 3,\n                \"value\": 0\n            }\n        ]\n    }\n]\n=== [ACT3BC_CONSERVATION_AND_FLOOD] ===\n=== [S92_START] ===\nS92_01_CE[BASELINE]: ce01=-22 ce02=0 ce03=-22 ce04_reg=0 ce04_dir=-21\nS92_01_CE[V3_ATTACHED]: ce01=-22 ce02=0 ce03=-22 ce04_reg=0 ce04_dir=-21\nS92_01_RESULT: ok50=50 ce_parity=1 O1=55 O2_run_cnt=55 O3_total=55 O5_rb=55\nS92_02_ARRAY_OF_MAPS_SWAP: swaps_ok=50/50 openat2_ok=918 openat2_err=0\nS92_03_CONSERVATION: O1=40000 O2_run_cnt=40000 O3_total=40000 filtered=0 O4_dropped=0 O5_consumed=40000 exact=1\nS92_04_SMP_4T: O1=40000 O2_run_cnt=40000 O3_total=40000 lost_updates=0\nS92_05_FLOOD_AND_LATCH: flood_ok=40000/40000 dropped_delta=18155 post_flood_delivered=20/20 latch_before=36310 latch_after=36310 monotonic=1\nS92_06_3PROG_COMPOSITION: attached=1 total_ops=10000 errno_drifts=0\n=== [S92_END] ===\n[SIMULATED] CrossZoneSimulator(40000, 18155, 0) + (20, 0, 0) -> evidence=DROPPED os=DEGRADED enforcement=ENFORCED dropped=18155\n"}, "act4": {"act": "ACT_4", "badge": "LIVE_OBSERVED", "status": "PASS", "t2_dup_exit": 16, "t4_stale_pin_exit": 17, "cleanup_links": 0, "vm_dmesg_warnings": 0, "raw_log": "=== [ACT4_SINGLE_INSTANCE_GUARD] ===\nGUARD_ATTACHED_OK pid=118 pin=/sys/fs/bpf/d_r004_link prog=ik_s4_socket_create\nACT4_T1_LINKS=1\nGUARD_REJECT_LOCK_BUSY errno=11 (Resource temporarily unavailable)\nACT4_T2_DUP_EXIT=16\nACT4_T2_LINKS=1\nGUARD_REJECT_STALE_PIN_EXISTS pin=/sys/fs/bpf/d_r004_link errno=17 (EEXIST: manual HUMAN_ONLY reset required)\nACT4_T4_STALE_PIN_EXIT=17\nACT4_CLEANUP_LINKS=0\nVM_DMESG_WARNINGS=0\n=== [VM_DEMO_DONE] ==="}}, "offline_validator": {"badge": "OFFLINE_VALIDATOR", "faults_injected": 5, "rejected": 5, "false_pass": 0, "raw_log": "=== OFFLINE_VALIDATOR: 5-FAULT MEASUREMENT INJECTION ===\nfaults_injected=5 rejected=5 false_pass=0\n"}, "explicit_unknowns": [{"id": "UNK-R007-01", "status": "EXPLICIT_UNKNOWN_REQUIRES_BARE_METAL", "note": "Physical bare-metal K1 SWAR vs AVX2 FPU break-even curve."}, {"id": "UNK-R007-04-OOM", "status": "EXPLICIT_UNKNOWN_REQUIRES_HOST_CGROUP_OOM_INJECTION", "note": "Live host cgroup OOM-killer firing during RCU policy swap."}, {"id": "UNK-R009_1-ARM64-TRAMPOLINE", "status": "EXPLICIT_UNKNOWN_REQUIRES_ARM64_NATIVE_740_EBPF_VM", "note": "ARM64/RISC-V dynamic ftrace / BPF trampoline attachment."}, {"id": "UNK-R009_1-LIVE-DAEMON-INGEST", "status": "EXPLICIT_UNKNOWN_REQUIRES_LIVE_ZONE3_DAEMON_WIRING", "note": "Live Zone 3 ingridge-workbench daemon ingestion (distinct from CrossZoneSimulator)."}, {"id": "UNK-R009_1-UNPROJECTED-OPENAT2", "status": "EXPLICIT_UNKNOWN_OUTSIDE_14BIT_PROJECTION", "note": "Unprojected 64-bit openat2/resolve combinations beyond 4,194,309 states."}, {"id": "UNK-R009_1-KERNEL-INTERNAL-SOCK", "status": "UNMONITORED_OUT_OF_SCOPE_EXPLICIT_UNKNOWN", "note": "sock_create_kern() (kern=1) and static helpers in security/landlock & security/commoncap."}]}</script>
+<script>
+const D = JSON.parse(document.getElementById("live-data").textContent);
+document.getElementById("run-mode").textContent = D.mode;
+document.getElementById("run-utc").textContent = D.acts.act0.utc;
+
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const badgeHtml = b => {
+  const cls = b === "LIVE_OBSERVED" ? "b-live" : b === "OFFLINE_VALIDATOR" ? "b-off" : b === "SIMULATED" ? "b-sim" : "b-unk";
+  return `<span class="badge ${cls}">${esc(b)}</span>`;
+};
+
+const zEl = document.getElementById("zones");
+zEl.innerHTML = [
+  { title: "Zone 1 — Furnace (Core + Sealed Policy)", badge: "LIVE_OBSERVED", body: `MIT Core 4,194,309 states (0 mismatches) · memfd EPERM (errno=${D.acts.act2.memfd_pwrite_errno}) · 288/288 bit-tamper rejected · SIGKILL retained epoch=${D.acts.act2.zone1_retained_epoch}` },
+  { title: "Zone 2 — Telemetry (3x SHADOW_ONLY eBPF)", badge: D.acts.act3.status === "PASS" ? "LIVE_OBSERVED" : "EXPLICIT_UNKNOWN", body: D.acts.act3.status === "PASS" ? `VM ${D.acts.act3.vm_uname_r} · O1=O2=O3=O5=${D.acts.act3.conservation.O1} (0 residual) · 4T SMP lost=${D.acts.act3.smp_4t.lost_updates} · Flood drops=${D.acts.act3.flood_and_latch.dropped_delta} (latch=${D.acts.act3.flood_and_latch.latch_after})` : "Skipped in --quick mode (run --full for native VM)" },
+  { title: "Zone 3 — Control Plane (Simulator vs Live Daemon)", badge: "SIMULATED", body: (D.acts.act3.cross_zone_simulator_SIMULATED ? `CrossZoneSimulator: Evidence=${D.acts.act3.cross_zone_simulator_SIMULATED.evidence}, OS=${D.acts.act3.cross_zone_simulator_SIMULATED.os}, Zone1=${D.acts.act3.cross_zone_simulator_SIMULATED.enforcement}` : "Run --full for simulator trace") + " · Live Zone 3 daemon: " + badgeHtml("EXPLICIT_UNKNOWN") }
+].map(z => `<div class="zone"><div><b>${z.title}</b> ${badgeHtml(z.badge)}</div><div class="kv">${z.body}</div></div>`).join("");
+
+const cards = [
+  { title: "ACT 0 — Live Integrity & Identity", badge: D.acts.act0.badge, summary: `R010: ${D.acts.act0.r010_manifest.entries_ok}/${D.acts.act0.r010_manifest.entries_total} OK · R009.2: ${D.acts.act0.r009_2_manifest.entries_ok}/${D.acts.act0.r009_2_manifest.entries_total} OK · ${D.acts.act0.elapsed_ms} ms`, raw: D.acts.act0.raw_log },
+  { title: "ACT 1 — MIT Core 4,194,309-State Parity", badge: D.acts.act1.badge, summary: `States: ${D.acts.act1.states_verified.toLocaleString()} · Mismatches: ${D.acts.act1.mismatches} · FNV-1a: ${D.acts.act1.lut_fnv1a_64} · ${D.acts.act1.elapsed_ms} ms`, raw: D.acts.act1.raw_log },
+  { title: "ACT 2 — memfd Seal, 288-Bit Tamper & SIGKILL", badge: D.acts.act2.badge, summary: `pwrite/mmap EPERM=${D.acts.act2.memfd_pwrite_errno} · Tamper=${D.acts.act2.ce_int_03_bits_detected} · BYPASSED=${D.acts.act2.bypassed} · SIGKILL EPIPE=${D.acts.act2.sigkill_epipe_errno}`, raw: D.acts.act2.raw_log },
+  { title: "ACT 3 — Native 7.4.0 VM 3x eBPF & Flood", badge: D.acts.act3.badge, summary: D.acts.act3.status === "PASS" ? `Conservation: 40,000==40,000 · Drops: ${D.acts.act3.flood_and_latch.dropped_delta} (latch ${D.acts.act3.flood_and_latch.latch_after}) · dmesg warns: ${D.acts.act3.vm_dmesg_warnings}` : "SKIPPED (--quick mode)", raw: D.acts.act3.raw_log },
+  { title: "ACT 4 — Single-Instance Guard (T2 & T4)", badge: D.acts.act4.badge, summary: D.acts.act4.status === "PASS" ? `T2 dup exit=${D.acts.act4.t2_dup_exit} · T4 stale-pin exit=${D.acts.act4.t4_stale_pin_exit} · cleanup links=${D.acts.act4.cleanup_links}` : "SKIPPED (--quick mode)", raw: D.acts.act4.raw_log },
+  { title: "Offline Measurement Fault Injection", badge: D.offline_validator.badge, summary: `Injected: ${D.offline_validator.faults_injected} · Rejected: ${D.offline_validator.rejected} · False PASS: ${D.offline_validator.false_pass}`, raw: D.offline_validator.raw_log }
+];
+document.getElementById("act-cards").innerHTML = cards.map(c =>
+  `<div class="card"><div><b>${esc(c.title)}</b> ${badgeHtml(c.badge)}</div><div class="kv">${esc(c.summary)}</div><details><summary>Inspect Raw Live Log</summary><pre>${esc(c.raw)}</pre></details></div>`
+).join("");
+
+const uBody = document.querySelector("#unknown-tbl tbody");
+uBody.innerHTML = D.explicit_unknowns.map(u =>
+  `<tr><td><code>${esc(u.id)}</code></td><td>${badgeHtml("EXPLICIT_UNKNOWN")}</td><td>${esc(u.status)} — ${esc(u.note)}</td></tr>`
+).join("");
+</script>
+</body>
+</html>

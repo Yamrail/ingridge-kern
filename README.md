@@ -24,6 +24,11 @@
   5. `UNK-R009_1-UNPROJECTED-OPENAT2` (`EXPLICIT_UNKNOWN_OUTSIDE_14BIT_PROJECTION`)
   6. `UNK-R009_1-KERNEL-INTERNAL-SOCK` (`UNMONITORED_OUT_OF_SCOPE_EXPLICIT_UNKNOWN`)
 
+
+## Live Falsifiable Demo Showcase (`v0.1.0-pre.1` Staged Delta)
+- **Runner & Offline Dashboard:** [showcase/live_demo/DEMO_README.md](showcase/live_demo/DEMO_README.md), [showcase/live_demo/run_demo.py](showcase/live_demo/run_demo.py), and [showcase/live_demo/demo_showcase_dashboard.html](showcase/live_demo/demo_showcase_dashboard.html) (zero external CDN; populated exclusively from `live_demo_run_result.json`).
+- **Asset Bundle SHA-256 Registry:** [docs/ASSET_BUNDLE_SHA256_REGISTRY.yaml](docs/ASSET_BUNDLE_SHA256_REGISTRY.yaml) (`v2` historical `d90d7dd5...`, `v3` remediated `3fb9b1a6...`, `R003.5/R004 v2` `4e7d9648...`, `R008` handoff `f1d27bb8...`).
+
 ## Repository Layout & Licensing Boundary
 See [LICENSING_BOUNDARY.md](LICENSING_BOUNDARY.md), [LICENSE-MIT](LICENSE-MIT), [LICENSE-GPL-2.0-only](LICENSE-GPL-2.0-only), [docs/TECHNICAL_REPORT_HONEST_DISCLOSURE.md](docs/TECHNICAL_REPORT_HONEST_DISCLOSURE.md), and [docs/MAINTAINER_NOTE.md](docs/MAINTAINER_NOTE.md).
 

@@ -1,0 +1,164 @@
+=== ACT 0: LIVE INTEGRITY & IDENTITY CHECK ===
+UTC=2026-12-22T15:18:17.171474+00:00
+JST=2026-12-23T00:18:17.171474+09:00
+HOST=Windows-11-10.0.26300-SP0
+WSL_ENV:
+Linux build-host-redacted 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+model name	: Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz
+wsl
+R010_MANIFEST: f07cabce4e1f9bab6e9f70036fe71e170b45dea86fba0dbc6b8ed64d62ff477b (149/149 OK)
+R009_2_MANIFEST: 2af3b4c30b64770d44893014aa1d49aafe4abfdd5f04dd87d004df4e3a9d98ac (14/14 OK)
+ACT_0_STATUS=PASS elapsed_ms=2583.05
+
+=== ACT 1: MIT CLEAN-ROOM CORE 4,194,309-STATE PARITY ===
+   Compiling atg-open-flags v0.2.5 (/tmp/ik_demo_act1/crates/atg-open-flags)
+    Finished `release` profile [optimized] target(s) in 1.63s
+     Running unittests src/lib.rs (target/release/build/atg-open-flags/924decc69e4c3913/out/atg_open_flags-924decc69e4c3913)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/exhaustive_parity.rs (target/release/build/atg-open-flags/e97866328d62ee1f/out/exhaustive_parity-e97866328d62ee1f)
+
+running 4 tests
+test ce01_to_ce04_acc_mode_3_regression ... ok
+test test_ag1_7_4_0_abi_exact_constants ... ok
+test test_compact_lut_footprint_and_fnv1a_integrity ... ok
+test test_exhaustive_4194309_states_rust_vs_c_parity ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+   Doc-tests atg_open_flags
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+
+ACT_1_RC=0 elapsed_ms=2492.82
+
+=== ACT 2: UNIDIRECTIONAL memfd SEAL, 288-BIT TAMPER & SIGKILL ===
+MEMFD_SEALS: pwrite_rc=-1 pwrite_errno=1 mmap_rw_failed=1 mmap_rw_errno=1
+TAMPER_AND_REPLAY: ce_int_02_stale_rejected=1 ce_int_03_bits_detected=288/288 ce_int_08_dup_seq_rejected=1 bypassed=0
+SIGKILL_ZONE3: child_killed_sig=9 write_errno=32 (EPIPE=32) zone1_retained_epoch=11 intact=1
+ACT_2_RC=0 elapsed_ms=461.55
+
+=== [ACT3_VM_IDENTITY] ===
+VM_UNAME_R=7.4.0-gc912c0c963de
+VM_BTF_SHA256=489466283b95fbb4f728fbf6d6185a02ce0bc59887a5ee1972fe564b586d80cb  /sys/kernel/btf/vmlinux
+=== [ACT3A_3_EBPF_ATTACH_AND_IO_URING] ===
+[    5.298369] NOTICE: Automounting of tracing to debugfs is deprecated and will be removed in 2030
+[    5.332667] bpftool (91) used greatest stack depth: 12544 bytes left
+--- bpftool prog show ---
+7: tracepoint  name handle_sys_enter_openat2  tag 7850204bd89d8219  gpl
+15: tracepoint  name handle_io_uring_submit_req  tag 402ca8e79e5c2230  gpl
+22: lsm  name ik_s4_socket_create  tag 1ef4c26a76bb62ff  gpl
+23: lsm  name ik_s4_task_prctl  tag a138dcc9ae50b710  gpl
+--- bpftool link show ---
+1: perf_event  prog 7  
+	tracepoint sys_enter_openat2  
+2: perf_event  prog 15  
+	tracepoint io_uring_submit_req  
+3: tracing  prog 22  
+	prog_type lsm  attach_type lsm_mac  
+	target_obj_id 1  target_btf_id 85319  
+4: tracing  prog 23  
+	prog_type lsm  attach_type lsm_mac  
+	target_obj_id 1  target_btf_id 85346  
+IO_URING_TRIGGERS: ok_nop=10 ok_drain_shadow_flagged=10 bad_op65_einval=10 bad_flag0x80_einval=10
+--- R003_5_STATS ---
+[{
+        "key": 0,
+        "values": [{
+                "cpu": 0,
+                "value": 0
+            },{
+                "cpu": 1,
+                "value": 20
+            },{
+                "cpu": 2,
+                "value": 0
+            },{
+                "cpu": 3,
+                "value": 0
+            }
+        ]
+    },{
+        "key": 1,
+        "values": [{
+                "cpu": 0,
+                "value": 0
+            },{
+                "cpu": 1,
+                "value": 10
+            },{
+                "cpu": 2,
+                "value": 0
+            },{
+                "cpu": 3,
+                "value": 0
+            }
+        ]
+    },{
+        "key": 2,
+        "values": [{
+                "cpu": 0,
+                "value": 0
+            },{
+                "cpu": 1,
+                "value": 0
+            },{
+                "cpu": 2,
+                "value": 0
+            },{
+                "cpu": 3,
+                "value": 0
+            }
+        ]
+    },{
+        "key": 3,
+        "values": [{
+                "cpu": 0,
+                "value": 0
+            },{
+                "cpu": 1,
+                "value": 0
+            },{
+                "cpu": 2,
+                "value": 0
+            },{
+                "cpu": 3,
+                "value": 0
+            }
+        ]
+    }
+]
+=== [ACT3BC_CONSERVATION_AND_FLOOD] ===
+=== [S92_START] ===
+S92_01_CE[BASELINE]: ce01=-22 ce02=0 ce03=-22 ce04_reg=0 ce04_dir=-21
+S92_01_CE[V3_ATTACHED]: ce01=-22 ce02=0 ce03=-22 ce04_reg=0 ce04_dir=-21
+S92_01_RESULT: ok50=50 ce_parity=1 O1=55 O2_run_cnt=55 O3_total=55 O5_rb=55
+S92_02_ARRAY_OF_MAPS_SWAP: swaps_ok=50/50 openat2_ok=918 openat2_err=0
+S92_03_CONSERVATION: O1=40000 O2_run_cnt=40000 O3_total=40000 filtered=0 O4_dropped=0 O5_consumed=40000 exact=1
+S92_04_SMP_4T: O1=40000 O2_run_cnt=40000 O3_total=40000 lost_updates=0
+S92_05_FLOOD_AND_LATCH: flood_ok=40000/40000 dropped_delta=18155 post_flood_delivered=20/20 latch_before=36310 latch_after=36310 monotonic=1
+S92_06_3PROG_COMPOSITION: attached=1 total_ops=10000 errno_drifts=0
+=== [S92_END] ===
+[SIMULATED] CrossZoneSimulator(40000, 18155, 0) + (20, 0, 0) -> evidence=DROPPED os=DEGRADED enforcement=ENFORCED dropped=18155
+
+=== [ACT4_SINGLE_INSTANCE_GUARD] ===
+GUARD_ATTACHED_OK pid=118 pin=/sys/fs/bpf/d_r004_link prog=ik_s4_socket_create
+ACT4_T1_LINKS=1
+GUARD_REJECT_LOCK_BUSY errno=11 (Resource temporarily unavailable)
+ACT4_T2_DUP_EXIT=16
+ACT4_T2_LINKS=1
+GUARD_REJECT_STALE_PIN_EXISTS pin=/sys/fs/bpf/d_r004_link errno=17 (EEXIST: manual HUMAN_ONLY reset required)
+ACT4_T4_STALE_PIN_EXIT=17
+ACT4_CLEANUP_LINKS=0
+VM_DMESG_WARNINGS=0
+=== [VM_DEMO_DONE] ===
+
+=== OFFLINE_VALIDATOR: 5-FAULT MEASUREMENT INJECTION ===
+faults_injected=5 rejected=5 false_pass=0

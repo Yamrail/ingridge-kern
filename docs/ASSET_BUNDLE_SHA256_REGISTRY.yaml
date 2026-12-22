@@ -1,0 +1,28 @@
+schema_version: "1.0"
+task_id: "INGRIDGE_KERN_R011_DEMO_AND_ASSETS_GH_PRIMARY_HF_MIRROR"
+date: "2026-12-23"
+baseline_github_commit: "6805c98e00415bbf20a2a9589bd04d8d6f8de2a9"
+baseline_hf_revision: "4aabf626bbebb12563464f822ccfee4f7f920cf3"
+
+sealed_asset_bundles:
+  r002_5_v2_bundle:
+    file: "ingridge_kern_r002_5_v2_sealed_bundle.zip"
+    sha256: "d90d7dd524c2cd4f323ed5b6e3d1e3c5b1210d9bdd89828559012a0e7d995ccf"
+    role: "HISTORICAL_BASELINE_UNMUTATED"
+  r002_5_v3_bundle:
+    file: "ingridge_kern_r002_5_v3_sealed_bundle.zip"
+    sha256: "3fb9b1a6f1c4dd6478b9ec4dd23d2e0c0e2ea1f9ad4ee8280562adffe5c01cea"
+    role: "CURRENT_REMEDIATED_BASELINE"
+  r003_5_r004_v2_bundle:
+    file: "ingridge_kern_r003_5_r004_v2_sealed_bundle.zip"
+    sha256: "4e7d9648be9359d130f8ed28641ca3831c45a9dbaa13435ade5674073525e4df"
+    role: "CURRENT_HARNESS_BASELINE"
+  r008_handoff_bundle:
+    file: "ingridge_kern_antigravity_handoff_r008_20261222.zip"
+    sha256: "f1d27bb8a0252b40128616b65be5b372b76c3c172b9d85fa6b074ac493f34b93"
+    role: "IPC_AND_HANDOFF_EVIDENCE"
+
+prior_manifests_verified_unchanged:
+  r010_final_sha256sums: "f07cabce4e1f9bab6e9f70036fe71e170b45dea86fba0dbc6b8ed64d62ff477b (149/149 OK)"
+  r009_2_final_sha256sums: "2af3b4c30b64770d44893014aa1d49aafe4abfdd5f04dd87d004df4e3a9d98ac (14/14 OK)"
+  demo_sha256sums_local_original: "2db308cac0ee9837b3ee692a7ded82a83bcef956b583c623cff9c0192ea17367 (5/5 OK)"
