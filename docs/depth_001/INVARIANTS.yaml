@@ -1,0 +1,16 @@
+schema_version: "1.0"
+work_order_id: "YR-INGRIDGE-KERN-DEPTH-001"
+date: "2026-12-23"
+invariants:
+  - { id: "INV-D01", rule: "Unknown -> Pass is structurally forbidden", test: "ver001_and_ver002_all_10_adversarial_scenarios", verdict: "PASS" }
+  - { id: "INV-D02", rule: "Hold -> Pass requires explicit HumanOnlyApprovePass with non-zero approval signature", test: "ver001_and_ver002_all_10_adversarial_scenarios", verdict: "PASS" }
+  - { id: "INV-D03", rule: "Degraded -> Ready requires explicit HumanOnlyAckReset (no silent recovery)", test: "ver001_and_ver002_all_10_adversarial_scenarios", verdict: "PASS" }
+  - { id: "INV-D04", rule: "Zone2ShadowOnly cannot promote itself to Zone1Enforced", test: "ver001_and_ver002_all_10_adversarial_scenarios", verdict: "PASS" }
+  - { id: "INV-D05", rule: "ABA (epoch A->B->A) rejected via monotonic generation counter", test: "ver001_and_ver002_all_10_adversarial_scenarios", verdict: "PASS" }
+  - { id: "INV-D06", rule: "8-thread concurrent CAS on identical snapshot admits exactly 1 winner and 7 TOCTOU HOLDs", test: "ver001_and_ver002_all_10_adversarial_scenarios", verdict: "PASS" }
+  - { id: "INV-D07", rule: "EvidenceRef alone never yields Pass; missing/tampered/stale/out-of-scope body yields HOLD", test: "ver001_and_ver002_all_10_adversarial_scenarios", verdict: "PASS" }
+  - { id: "INV-D08", rule: "Retry with duplicate op_id is idempotently ignored without double-application", test: "ver001_and_ver002_all_10_adversarial_scenarios", verdict: "PASS" }
+  - { id: "INV-D09", rule: "Timeout transitions deterministically to Hold (never privilege escalation)", test: "ver001_and_ver002_all_10_adversarial_scenarios", verdict: "PASS" }
+  - { id: "INV-D10", rule: "Overload backpressure enforces Hold with 0 skipped cryptographic verifications", test: "ver001_and_ver002_all_10_adversarial_scenarios + atg-depth-bench 100x burst", verdict: "PASS" }
+  - { id: "INV-D11", rule: "Branchless common-index piped evaluator is 100% semantically equivalent to branchy oracle (1,024 exhaustive + 100,000 seeded)", test: "ver003_exhaustive_1024_and_100k_seeded_differential", verdict: "PASS" }
+  - { id: "INV-D12", rule: "Physical bare-metal PMU L1d misses & K1 FPU crossover remain EXPLICIT_UNKNOWN on virtualized WSL2", test: "benchmark_summary.json", verdict: "UNKNOWN" }

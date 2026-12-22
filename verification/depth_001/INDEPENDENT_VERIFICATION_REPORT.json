@@ -1,0 +1,18 @@
+{
+  "verifier": "independent_oracle_verifier.py (clean-room Python, 0 shared Rust code)",
+  "exhaustive_1024_sha256": "a97066766d21ab0ea45a376a55dca362979a590f80d086fb0dc48c74ccc5b3bc",
+  "seeded_100k_sha256": "953106b0cc1ec940deac2b2a43138c13a4ee673a1233acab4cd7f12830d22e7f",
+  "raw_samples_recomputed": 2000,
+  "recomputed_mean_ns": 0.787,
+  "recomputed_ci95_half_ns": 0.037,
+  "recomputed_p50_p95_p99_p999_ns": [
+    1.0,
+    1.0,
+    3.0,
+    10.0
+  ],
+  "rust_vs_independent_stat_drift": 0.0,
+  "evidence_schema_records_validated": 9,
+  "independent_oracle_verdict": "PASS",
+  "human_release_gate_note": "External HUMAN_ONLY sign-off still required before public release (VER-004 prohibition enforced)."
+}

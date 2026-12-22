@@ -29,6 +29,12 @@
 - **Runner & Offline Dashboard:** [showcase/live_demo/DEMO_README.md](showcase/live_demo/DEMO_README.md), [showcase/live_demo/run_demo.py](showcase/live_demo/run_demo.py), and [showcase/live_demo/demo_showcase_dashboard.html](showcase/live_demo/demo_showcase_dashboard.html) (zero external CDN; populated exclusively from `live_demo_run_result.json`).
 - **Asset Bundle SHA-256 Registry:** [docs/ASSET_BUNDLE_SHA256_REGISTRY.yaml](docs/ASSET_BUNDLE_SHA256_REGISTRY.yaml) (`v2` historical `d90d7dd5...`, `v3` remediated `3fb9b1a6...`, `R003.5/R004 v2` `4e7d9648...`, `R008` handoff `f1d27bb8...`).
 
+
+## Technical Depth & 11-Dimension Benchmark (`v0.1.0-pre.2` / `YR-INGRIDGE-KERN-DEPTH-001`)
+- **Boundary Engine Crate:** [core/crates/atg-boundary-engine/src/lib.rs](core/crates/atg-boundary-engine/src/lib.rs) (`MIT`, `0` external crates, `#![forbid(unsafe_code)]`, `IMP-001`–`IMP-004`).
+- **Specs & Threat Model:** [docs/depth_001/INVARIANTS.yaml](docs/depth_001/INVARIANTS.yaml), [docs/depth_001/STATE_TRANSITION_SPEC.yaml](docs/depth_001/STATE_TRANSITION_SPEC.yaml), [docs/depth_001/THREAT_MODEL.md](docs/depth_001/THREAT_MODEL.md), [docs/depth_001/COUNTEREXAMPLES.yaml](docs/depth_001/COUNTEREXAMPLES.yaml), [docs/depth_001/DEPTH_001_REPORT.md](docs/depth_001/DEPTH_001_REPORT.md).
+- **Raw Benchmarks & Independent Oracle:** [verification/depth_001/benchmark_summary.json](verification/depth_001/benchmark_summary.json), [verification/depth_001/evidence_records.jsonl](verification/depth_001/evidence_records.jsonl), [verification/depth_001/independent_oracle_verifier.py](verification/depth_001/independent_oracle_verifier.py).
+
 ## Repository Layout & Licensing Boundary
 See [LICENSING_BOUNDARY.md](LICENSING_BOUNDARY.md), [LICENSE-MIT](LICENSE-MIT), [LICENSE-GPL-2.0-only](LICENSE-GPL-2.0-only), [docs/TECHNICAL_REPORT_HONEST_DISCLOSURE.md](docs/TECHNICAL_REPORT_HONEST_DISCLOSURE.md), and [docs/MAINTAINER_NOTE.md](docs/MAINTAINER_NOTE.md).
 

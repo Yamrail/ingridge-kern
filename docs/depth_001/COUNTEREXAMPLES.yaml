@@ -1,0 +1,6 @@
+schema_version: "1.0"
+counterexamples_and_performance_regressions:
+  - { id: "CE-DEPTH-01", type: "PERFORMANCE_LOSS_DISCLOSURE", summary: "Manual 4-way unrolled ILP (eval_batch_piped_4way_ilp: 0.959 ns/op at N=16384) underperformed tight common-index piped loop (eval_batch_piped: 0.456 ns/op) across all 7 batch sizes on i5-8250U because LLVM auto-optimizes the tight zip loop better." }
+  - { id: "CE-DEPTH-02", type: "SMT_SATURATION_DISCLOSURE", summary: "Concurrency scaling saturated from 4T (417.5M ops/s, 0.479 ms) to 8T (469.5M ops/s, 0.852 ms: +12.4% throughput, 1.78x wall time) on 4C/8T i5-8250U." }
+  - { id: "CE-DEPTH-03", type: "CRYPTO_VERIFICATION_OVERHEAD", summary: "Full SHA-256 grounding verification adds ~1,700 ns/op over ~1 ns raw policy lookup; verification is never omitted under load." }
+  - { id: "CE-HISTORICAL-REF", type: "PRIOR_CLOSED_COUNTEREXAMPLES", summary: "Includes R002 ACC_MODE(3)==6 (53,760/5,376 Fail-Open), CE-07 (R003.5 placeholder), CE-91-01 (R002.5 silent drop fixed v3), and CE-91-02 (S91-08 verification-spec reclassification)." }

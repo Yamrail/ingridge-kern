@@ -1,0 +1,7 @@
+schema_version: "1.0"
+states: ["Init", "Ready", "Evaluating", "Pass", "Hold", "Degraded", "Failed", "Unknown"]
+forbidden_transitions:
+  - { from: "Unknown", to: "Pass", reason: "UnknownToPassForbidden (hard invariant)" }
+  - { from: "Hold", to: "Pass", condition: "without valid HumanOnlyApprovePass", reason: "HoldToPassWithoutHumanOnlyForbidden" }
+  - { from: "Degraded", to: "Ready", condition: "without HumanOnlyAckReset", reason: "DegradedToReadyWithoutHumanAckForbidden" }
+  - { from: "ANY", to: "Zone1Enforced", condition: "caller != Zone1Enforced", reason: "ShadowZoneCannotPromoteToEnforced" }

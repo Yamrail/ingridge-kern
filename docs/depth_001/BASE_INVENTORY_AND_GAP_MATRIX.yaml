@@ -1,0 +1,89 @@
+schema_version: '1.0'
+work_order_id: YR-INGRIDGE-KERN-DEPTH-001
+date: '2026-12-23'
+pinned_comparison_baselines:
+  ingridge_kern_current:
+    repo: https://github.com/Yamrail/ingridge-kern
+    tag: v0.1.0-pre.1
+    commit_sha: 44dae8110692614a79988e5e72c3916a9c7905c7
+    hf_dataset: https://huggingface.co/datasets/YamRail/ingridge-kern-bench
+    hf_revision: 977aaaa4ce110b7771323b4e14c9e9f96cfbf072
+    staged_base_files: 102
+    staged_delta_files: 8
+    file_breakdown_r010:
+      (no_ext): 2
+      .0-only: 1
+      .c: 16
+      .cff: 1
+      .diff: 1
+      .h: 8
+      .lock: 3
+      .md: 13
+      .patch: 3
+      .py: 3
+      .rs: 17
+      .sh: 2
+      .toml: 3
+      .yaml: 28
+      .yml: 1
+  yamrail_atgresql_reference:
+    repo: https://github.com/Yamrail/atgresql
+    tag: v0.1.0
+    hf_dataset: https://huggingface.co/datasets/YamRail/atgresql-evidence-bench
+    local_staged_files: 70
+    reference_strengths:
+    - Raw JSONL benchmark samples (p50/p95/p99, 500x2 + 12M scale)
+    - 14-checkpoint deterministic crash-recovery kill ledger + independent transaction
+      oracle
+    - 7-axis adversarial falsification (F1-F7) disclosing losing conditions
+    - HF Dataset Viewer 0 CastError flat JSONL + 1:1 CLAIMS_EVIDENCE_MAP.md
+  yamrail_mcaf_reference:
+    repo: https://huggingface.co/datasets/YamRail/mcaf-fleet-benchmark
+    role: HF_00 reference baseline (bilingual EN-primary/JA-secondary, strict root
+      LICENSE + SHA256SUMS)
+  execution_environment:
+    cpu: Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz (4 cores / 8 threads)
+    os: Windows 11 + WSL2 Ubuntu 24.04.5 LTS (Linux 6.18.58.1-microsoft-standard-WSL2)
+    vm_kernel: Native Linux 7.4.0-gc912c0c963de QEMU x86_64 (-smp 4, CONFIG_DYNAMIC_FTRACE_WITH_DIRECT_CALLS=y)
+    virtualization_note: systemd-detect-virt=wsl (bare-metal hardware PMU counters
+      remain EXPLICIT_UNKNOWN)
+gap_matrix:
+- id: IMP-001
+  area: Kernel boundary enforcement state machine + TOCTOU
+  pre_depth_001: PARTIAL (YAML spec in os_integration/; C/Rust open_flags LUT only)
+  target_in_depth_001: IMPLEMENTED (atg-boundary-engine explicit total FSM + TOCTOU
+    epoch pin)
+- id: IMP-002
+  area: Branchless arithmetic/common-index piping + crossover curve
+  pre_depth_001: PARTIAL (R002.5 LUT + R003.5 SWAR/AVX2 KUnit)
+  target_in_depth_001: IMPLEMENTED (branchy vs branchless-piped vs 4-way ILP crossover
+    benchmark + loss disclosure)
+- id: IMP-003
+  area: Grounding evidence integrity (ref vs body separation, tamper/replay/scope)
+  pre_depth_001: PARTIAL (Python R007 harness + Act 2 C demo)
+  target_in_depth_001: IMPLEMENTED (zero-dep Rust SHA-256 EvidenceStore enforcing
+    ref!=truth, HOLD on missing/tamper/stale/out-of-scope)
+- id: IMP-004
+  area: Concurrency, idempotency, timeout fail-closed, WAL crash recovery, ABA
+  pre_depth_001: PARTIAL (RCU slot KUnit + 2-VM virtio-ro)
+  target_in_depth_001: IMPLEMENTED (128-bit epoch+gen ABA-proof coordinator, op_id
+    dedup, timeout->HOLD, fsync WAL recovery)
+- id: VER-001..003
+  area: Machine-readable invariants, 10 adversarial scenarios, 100k seeded differential
+  pre_depth_001: PARTIAL (Sieve YAML + KUnit/eBPF)
+  target_in_depth_001: IMPLEMENTED (INVARIANTS.yaml 1:1 executable tests + all 10
+    VER-002 scenarios incl. quantized jitter + 100k seeded diff)
+- id: VER-004
+  area: Clean-room independent verification oracle
+  pre_depth_001: PARTIAL (CrossZoneSimulator + offline fault validator)
+  target_in_depth_001: IMPLEMENTED (independent Python oracle zero shared code + raw
+    sample CI recomputation)
+- id: BENCH-11D
+  area: 11-dimension benchmark + disaster burst ramp + 95% CI + raw JSONL
+  pre_depth_001: UNSTARTED (only eBPF flood drop counts & Rust/C parity timing)
+  target_in_depth_001: IMPLEMENTED (all 11 dimensions + 1x..100x burst ramp + raw
+    JSONL + 11-field evidence_schema)
+- id: BARE-METAL
+  area: Physical bare-metal PMU / K1 FPU crossover & host cgroup OOM-killer
+  pre_depth_001: EXPLICIT_UNKNOWN
+  target_in_depth_001: EXPLICIT_UNKNOWN (preserved honestly; never fabricated on WSL2)

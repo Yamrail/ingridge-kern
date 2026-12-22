@@ -1,0 +1,13 @@
+[package]
+name = "atg-boundary-engine"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Clean-room zero-dependency kernel boundary FSM, branchless arithmetic piping, grounding evidence integrity, and ABA-proof concurrency/recovery engine for Ingridge Kern."
+
+[dependencies]
+# Strictly 0 external crates (clean-room MIT core invariant)
+
+[[bin]]
+name = "atg-depth-bench"
+path = "src/bin/atg_depth_bench.rs"
