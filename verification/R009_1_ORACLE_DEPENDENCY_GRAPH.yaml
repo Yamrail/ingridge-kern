@@ -1,0 +1,45 @@
+schema_version: "1.0"
+addendum_id: "R009_1_ADDENDUM_SIEVE_ORACLE_AND_ASSURANCE_HARDENING_002"
+check_id: "S91-13"
+ccf_id: "CCF-08"
+date: "2026-12-22"
+governance_status: "HOLD"
+human_gate: "HUMAN_ONLY"
+
+oracle_nodes:
+  - id: "O1_USERSPACE_TRIGGER_TALLY"
+    source: "sieve_vm_harness.c syscall return counters"
+    execution_point: "Userspace syscall wrapper return path"
+    shared_kernel_bpf_dependency: false
+  - id: "O2_KERNEL_BPF_RUN_CNT"
+    source: "bpf_obj_get_info_by_fd().run_cnt (kernel.bpf_stats_enabled=1)"
+    execution_point: "Kernel BPF trampoline / tracepoint dispatch wrapper"
+    shared_dependencies: ["BPF hook attachment", "kernel.bpf_stats_enabled sysctl"]
+  - id: "O3_BPF_PERCPU_TOTAL_EVENTS"
+    source: "ik_r003_5_stats[0] / ik_r004_stats[0]"
+    execution_point: "Inside BPF program body (bump_stat(0))"
+    shared_dependencies: ["BPF hook attachment", "BPF program execution"]
+  - id: "O4_BPF_PERCPU_DROPPED_EVENTS"
+    source: "ik_r003_5_stats[2] / ik_r004_stats[2]"
+    execution_point: "Inside BPF program body on bpf_ringbuf_reserve() == NULL"
+    shared_dependencies: ["BPF hook attachment", "BPF program execution", "BPF ringbuf state"]
+  - id: "O5_USERSPACE_RINGBUF_CONSUMER"
+    source: "libbpf ring_buffer__poll() callback count"
+    execution_point: "Userspace mmap ringbuf consumer thread"
+    shared_dependencies: ["BPF ringbuf state", "Consumer scheduling / drain quiescence"]
+
+correlation_matrix:
+  correlated_pairs_never_promoted_as_independent:
+    - pair: ["O2_KERNEL_BPF_RUN_CNT", "O3_BPF_PERCPU_TOTAL_EVENTS"]
+      reason: "Both depend on the same BPF trampoline/tracepoint invocation; a dead or unattached hook zeroes both."
+    - pair: ["O3_BPF_PERCPU_TOTAL_EVENTS", "O4_BPF_PERCPU_DROPPED_EVENTS"]
+      reason: "Both execute in the same BPF program body and update the same BPF_MAP_TYPE_PERCPU_ARRAY map."
+  genuinely_independent_cross_checks:
+    - pair: ["O1_USERSPACE_TRIGGER_TALLY", "O2_KERNEL_BPF_RUN_CNT"]
+      independence_basis: "Userspace syscall issuance/return vs kernel trampoline dispatch accounting (catches dead/unattached hooks and pre-hook rejections)."
+    - pair: ["O4_BPF_PERCPU_DROPPED_EVENTS", "O5_USERSPACE_RINGBUF_CONSUMER"]
+      independence_basis: "Kernel producer drop counter vs userspace consumer delivery counter across ringbuf mmap boundary."
+
+acceptance:
+  unexplained_oracle_dependencies: 0
+  correlated_evidence_promoted_to_independent: 0

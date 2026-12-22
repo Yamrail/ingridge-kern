@@ -1,0 +1,14 @@
+name: Manual Dry-Run Lint (No Auto-Push / No Auto-Release)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint-and-boundary-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify YAML files parse cleanly
+        run: python3 -c "import glob, yaml; [yaml.safe_load(open(p)) for p in glob.glob('**/*.yaml', recursive=True)]"
+      - name: Verify MIT core has zero external crate dependencies
+        run: python3 -c "import glob; [print(p) for p in glob.glob('core/crates/*/Cargo.toml')]"

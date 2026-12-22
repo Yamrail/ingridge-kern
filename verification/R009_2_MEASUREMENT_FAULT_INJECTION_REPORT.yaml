@@ -1,0 +1,22 @@
+schema_version: "1.0"
+task_id: "INGRIDGE_KERN_R009_2_CE91_01_FIX_AND_LOADER_GUARD_CLOSURE"
+date: "2026-12-22"
+assurance_label: "OFFLINE_VALIDATOR_PASS"
+evidence_log: "logs/stage4_fault_injection.log"
+
+r002_5_v3_fault_injection_results:
+  control_baseline: { accepted: true, reason: "VALID_R002_5_V3_CONSERVATION_AND_IDENTITY" }
+  injected_faults:
+    - { id: "FI-01_MISSING_OBSERVATION", accepted: false, reason: "REJECT_SUBMISSION_TO_CONSUMED_RESIDUAL" }
+    - { id: "FI-02_STALE_SNAPSHOT", accepted: false, reason: "REJECT_SUBMISSION_TO_CONSUMED_RESIDUAL" }
+    - { id: "FI-03_DUPLICATED_OBSERVATION", accepted: false, reason: "REJECT_SUBMISSION_TO_CONSUMED_RESIDUAL" }
+    - { id: "FI-04_UNQUIESCED_PENDING", accepted: false, reason: "REJECT_UNQUIESCED_OR_PENDING_RECORDS" }
+    - { id: "FI-05_BTF_HASH_MISMATCH", accepted: false, reason: "REJECT_ARTIFACT_IDENTITY_MISMATCH" }
+  total_faults_injected: 5
+  false_pass_under_injected_fault: 0
+
+assurance_boundary_separation:
+  offline_validator: "OFFLINE_VALIDATOR_PASS"
+  in_vm_kernel_and_libbpf: "LIVE_OBSERVED_PASS"
+  cross_zone_simulator: "SIMULATED_PASS"
+  live_zone3_daemon_ingestion: "EXPLICIT_UNKNOWN / LIVE_UNVERIFIED"

@@ -1,0 +1,48 @@
+schema_version: "1.0"
+task_id: "INGRIDGE_KERN_R009_2_CE91_01_FIX_AND_LOADER_GUARD_CLOSURE"
+date: "2026-12-22"
+governance:
+  governance_status: "HOLD"
+  human_gate: "HUMAN_ONLY"
+  automatic_promotion: false
+  upstream_kernel_source_mutation: false
+  prior_sealed_bundle_mutation: false
+  r003_5_or_r004_ebpf_mutation: false
+  remote_push: false
+
+classification_preservation:
+  CE-91-01: "IMPLEMENTATION_DEFECT -> CLOSED_IN_R002_5_V3"
+  CE-91-02: "VERIFICATION_SPEC_COUNTEREXAMPLE (S91-16/CCF-11 preserved; operational loader guard added in tools/)"
+
+stages:
+  STAGE_0_PREFLIGHT_AND_EXISTING_VM_IDENTITY_LOCK: { status: "PASS", log: "logs/stage0_preflight_and_identity.log" }
+  STAGE_1_CE91_01_FIX_AND_R002_5_V3_PACKAGING:
+    status: "PASS"
+    log: "logs/stage1_v3_build_and_diff.log"
+    v3_bpf_o_sha256: "6f2c0a5e9d5933797c3bc5c0822d9a5424d595b535744d751de9ee492cfb58a1"
+    v3_bundle_sha256: "3fb9b1a6f1c4dd6478b9ec4dd23d2e0c0e2ea1f9ad4ee8280562adffe5c01cea"
+    non_ebpf_v2_parity_files: 24
+  STAGE_2_OPERATIONAL_SINGLE_INSTANCE_LOADER_GUARD:
+    status: "PASS"
+    log: "logs/stage2_loader_single_instance_guard.log"
+    scenarios: { T1_FIRST_ATTACH: "PASS (links=1)", T2_DUP_LAUNCH_REJECT: "PASS (exit=16, links=1)", T3_CLEAN_DETACH_AND_REATTACH: "PASS (0->1)", T4_CRASH_STALE_PIN_FAIL_CLOSED: "PASS (exit=17, EEXIST)" }
+  STAGE_3_R002_5_V3_LIVE_FRONT_BACK_CONSERVATION_AND_SMP:
+    status: "PASS"
+    log: "logs/stage3_r002_5_v3_live_front_back_smp.log"
+    checks:
+      S92-01: "PASS (CE01..04 pinned reg=0 dir=-21, O1=O2=O3=O5=55)"
+      S92-02: "PASS (ARRAY_OF_MAPS 50/50 swaps, 941 concurrent openat2 OK, 0 err)"
+      S92-03: "PASS (exact conservation O1=O2=O3=O5=40000, filtered=0, O4=0)"
+      S92-04: "PASS (4T SMP -smp 4: O1=O2=O3=40000, lost_updates=0)"
+      S92-05: "PASS (paused flood dropped_delta=18155, post_flood=20/20, latch=36310 monotonic, CrossZoneSimulator SIMULATED_PASS)"
+      S92-06: "PASS (3-prog composition R002.5 v3 + R003.5 + R004: 10000 ops, 0 drifts)"
+      S92-07: "PASS (post-ftrace KUnit ingridge_kern_atg_open_flags_r002_5: 2/2 PASS including full 4,194,309 states, git dirty=0)"
+    vm_dmesg_warnings: 0
+  STAGE_4_UPDATED_CONSERVATION_AND_FAULT_INJECTION:
+    status: "PASS"
+    log: "logs/stage4_fault_injection.log"
+    faults_rejected: "5/5 (false_pass=0)"
+  STAGE_5_UNKNOWN_UPDATE_AND_FINAL_SEAL:
+    status: "PASS"
+    sieve_accounting: { total_states: 19, verified_states: 13, failed_states: 0, unknown_states: 6, excluded_states: 0, invariant_holds: true }
+    prohibited_inferences_enforced: "R006 (9) + R009.1 (6) + Addendum 002 (7) = 22/22 ENFORCED"

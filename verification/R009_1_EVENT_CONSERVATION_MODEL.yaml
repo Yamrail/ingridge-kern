@@ -1,0 +1,51 @@
+schema_version: "1.0"
+addendum_id: "R009_1_ADDENDUM_SIEVE_ORACLE_AND_ASSURANCE_HARDENING_002"
+check_id: "S91-14"
+ccf_ids: ["CCF-09", "CCF-10"]
+date: "2026-12-22"
+
+per_hook_event_universe_and_equations:
+  R002_5_openat2:
+    hook: "tracepoint/syscalls/sys_enter_openat2"
+    multiplicity_per_syscall: "1 (at syscall entry, before fs/namei.c)"
+    pre_hook_rejections: "None for valid syscall numbers (entry tracepoint fires before openat2 validation)"
+    in_hook_filtering: "!how_ptr OR bpf_probe_read_user() < 0 -> returns 0 before reservation"
+    reservation_failure_accounting: "UNINSTRUMENTED (CE-91-01: silent return 0 on bpf_ringbuf_reserve() == NULL)"
+    derived_equation: "hook_invocations == events_filtered + records_submitted + uninstrumented_reservation_failures"
+
+  R003_5_io_uring:
+    hook: "tracepoint/io_uring/io_uring_submit_req"
+    multiplicity_per_syscall: "0..N per io_uring_enter() (1 per valid SQE passing io_init_req(); 0 for pre-tracepoint -EINVAL SQEs)"
+    pre_hook_rejections: "io_init_req() rejects opcode>=65 and reserved sqe_flags (0x80) with -EINVAL BEFORE tracepoint fires (verified in S91-05: 0 hook invocations)"
+    in_hook_filtering: "0 (every invocation attempts bpf_ringbuf_reserve)"
+    derived_equations:
+      - "hook_invocations (B) == total_events (C) == reservation_attempts"
+      - "reservation_attempts == records_submitted + reservation_failures (E)"
+      - "records_submitted == records_consumed (D) + records_pending + records_discarded"
+
+  R004_s4_lsm:
+    hooks: ["lsm/socket_create", "lsm/task_prctl"]
+    multiplicity_per_syscall:
+      socket_create: "0 for invalid family (CE-08: socket(99) rejected in __sock_create() with -EAFNOSUPPORT before LSM); 1 for valid user socket; 1 for kernel sock_create_kern() (kern=1)"
+      task_prctl: "1 per prctl() syscall (both valid and -EINVAL options reach security_task_prctl)"
+    in_hook_filtering: "ik_s4_socket_create calls bump_stat(0) BEFORE 'if (kern) return 0;', so kern=1 increments C without reservation attempt"
+    derived_equations:
+      - "hook_invocations (B) == total_events (C) == events_filtered_kern1 + reservation_attempts"
+      - "reservation_attempts == records_submitted + reservation_failures (E)"
+      - "records_submitted == records_consumed (D) + records_pending + records_discarded"
+      - "NOTE (PI-R009-08): D + E == C holds ONLY when events_filtered_kern1 == 0 AND records_pending == 0 AND records_discarded == 0."
+
+s91_09_reconciled_12_fields_active_consumer:
+  trigger_attempts: 40000
+  trigger_completed: 40000
+  hook_invocations: 40000
+  events_filtered: 0
+  reservation_attempts: 40000
+  reservation_failures: 0
+  records_submitted: 40000
+  records_discarded: 0
+  records_consumed: 40000
+  records_pending: 0
+  consumer_errors: 0
+  counter_snapshot_epoch: 1
+  unexplained_accounting_residuals: 0

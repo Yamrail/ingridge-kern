@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-2.0-only (Isolated kernel harness diff)
+--- a/security/Kconfig	2026-12-22 08:14:03.066662782 +0000
++++ b/security/Kconfig	2026-12-22 08:14:03.067662782 +0000
+@@ -301,5 +301,12 @@
+ 
+ source "security/Kconfig.hardening"
+ 
+-endmenu
++config INGRIDGE_ATG_R004_S4_KUNIT_TEST
++	bool "KUnit tests for Ingridge Kern R004 S4 (Landlock/Commoncap/Socket)" if !KUNIT_ALL_TESTS
++	depends on KUNIT=y
++	default KUNIT_ALL_TESTS
++	help
++	  Builds non-invasive KUnit verification suite for Ingridge Kern R004 S4
++	  7.4.0 ABI pinning and Fail-Closed policy evaluation.
+ 
++endmenu
+--- a/security/Makefile	2026-12-22 08:14:03.067662782 +0000
++++ b/security/Makefile	2026-12-22 08:14:03.067662782 +0000
+@@ -29,3 +29,5 @@
+ 
+ # Object integrity file lists
+ obj-$(CONFIG_INTEGRITY)			+= integrity/
++
++obj-$(CONFIG_INGRIDGE_ATG_R004_S4_KUNIT_TEST) += atg_s4_cred_lsm_kunit.o

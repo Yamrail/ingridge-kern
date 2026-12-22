@@ -1,0 +1,39 @@
+schema_version: "1.0"
+addendum_id: "R009_1_ADDENDUM_SIEVE_ORACLE_AND_ASSURANCE_HARDENING_002"
+check_id: "S91-18"
+date: "2026-12-22"
+evidence_log: "logs/s91_18_artifact_identity_and_ccf12.log"
+
+kernel_build_identity:
+  uts_release: "7.4.0-gc912c0c963de"
+  uts_machine: "x86_64"
+  pinned_git_head: "c912c0c963de8cfd561de2f7711a06eb3a623f6c"
+  compile_by: "root"
+  compile_host: "build-host-redacted"
+  compiler: "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42"
+  runtime_uname_a: "Linux (none) 7.4.0-gc912c0c963de #2 SMP PREEMPT_DYNAMIC Tue Dec 22 22:42:50 JST 2026 x86_64 GNU/Linux"
+
+artifact_sha256_ledger:
+  resolved_dot_config: "c21870d31a09b360f84938015b263fd93101380413d83d372b984e8b8a691de6"
+  bzImage: "51fd09736e19cc5761ba00c7132a8f076096ce937314d2e04dfd843c43f688b6"
+  uncompressed_vmlinux: "291d162f28e48aecd1deef13c0a52b8ad64fdd7d1723ac74e152e8b00d720409"
+  runtime_sys_kernel_btf_vmlinux: "489466283b95fbb4f728fbf6d6185a02ce0bc59887a5ee1972fe564b586d80cb"
+  extracted_vmlinux_h: "89ce3c75a6424faa1e4dc53e20996e5dd294ba5ccd25d2cd76061f357d6f610f"
+  atg_openat2_telemetry_bpf_o: "0b8a7edbf50e8bbac2865f1d45161a8d8bc839bc07b6613be3772da503dca4d7"
+  atg_r003_5_shadow_bpf_o: "400339f4fca352a2b752683bfa064c1ba35fedf849d5f17d332722a9a24cddb7"
+  atg_r004_s4_lsm_shadow_bpf_o: "5eeaba7a6e1f8db9e8ecc86670de5bec764311dda2d14e9842e2139c8e87550f"
+
+loaded_program_tags_verified_in_vm:
+  handle_sys_enter_openat2: "e98e462bd7d9649d"
+  handle_io_uring_submit_req: "402ca8e79e5c2230"
+  ik_s4_socket_create: "1ef4c26a76bb62ff"
+  ik_s4_task_prctl: "a138dcc9ae50b710"
+
+closure_rule_amendment_status:
+  target: "UNK-R007-02"
+  verdict: "HOLD / PARTIAL_CLOSED_PENDING_CE91_01_IMPLEMENTATION_FIX"
+  distinction_enforced:
+    implementation_counterexample: "CE-91-01 (R002.5 missing drop counter map — genuine implementation defect)"
+    verification_system_counterexample: "CE-91-02 (S91-08 -EBUSY expectation — test specification defect, resolved via CCF-11/S91-16)"
+  acceptance:
+    unresolved_artifact_identity_mismatch: 0

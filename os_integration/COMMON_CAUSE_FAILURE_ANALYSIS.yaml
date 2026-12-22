@@ -1,0 +1,73 @@
+schema_version: "1.0"
+spec_id: "COMMON_CAUSE_FAILURE_ANALYSIS"
+addendum_id: "R006_ADDENDUM_CORRECTNESS_ASSURANCE_001"
+finding_id: "CA-02"
+gate_id: "G_R006_05_COMMON_CAUSE_FAILURE"
+governance:
+  current_status: "HOLD"
+  final_authority: "HUMAN_ONLY"
+  unexamined_common_cause_dependencies: 0
+
+shared_dependencies_and_correlated_risks:
+  - id: "CCF-01"
+    category: "Shared Reference Oracle"
+    components_affected: ["Kern (C/Rust)", "OS Policy Compiler", "Sieve Differential Oracle"]
+    shared_element: "Single-source 7.4.0 ABI manifests (abi_constants_7_4_0_r003/r004.{yaml,h,rs})"
+    failure_mechanism: >-
+      If the ABI extraction script misparses a kernel macro or enum (as happened in R002 AG1
+      with ACC_MODE(3)==6), Kern, OS, and Sieve can all agree on the wrong constant and
+      simultaneously report PASS while diverging from real kernel behavior.
+    mitigation_and_separation: >-
+      Separate runtime KUnit compile-time assertions against real kernel headers (`<uapi/linux/*.h>`)
+      from user-space Python/YAML extraction scripts. Never use the user-space extractor as the
+      sole oracle for kernel ABI equivalence.
+    residual_status: "MITIGATED_FOR_PINNED_7_4_0_HEADER_CONSTANTS; EXPLICIT_UNKNOWN_FOR_FUTURE_VERSIONS"
+
+  - id: "CCF-02"
+    category: "Shared Policy Interpretation Logic"
+    components_affected: ["ingridge-workbench Policy Authoring", "Kern C/Rust Evaluators"]
+    shared_element: "Bitmask precedence semantics (forbidden overrides allowed; reserved bits -> -EINVAL)"
+    failure_mechanism: >-
+      If OS interprets a mask bit as permissive while Kern interprets it as reserved/denied (or vice versa),
+      an approved policy can silently fail-closed or widen access unexpectedly.
+    mitigation_and_separation: >-
+      Canonical binary schema + independent producer-consumer semantic test vectors (CA-03) authored
+      independently of the Rust/C runtime implementation.
+    residual_status: "HOLD (Runtime IPC consumer not yet implemented)"
+
+  - id: "CCF-03"
+    category: "Shared Verification / Build Lineage"
+    components_affected: ["Rust crates", "C cores", "Sieve FFI parity tests"]
+    shared_element: "Same host toolchain (gcc 12.2.0 / rustc 1.100.1 on x86_64) and same author lineage"
+    failure_mechanism: >-
+      x86_64 TSO memory model hides missing acquire/release fences across both C core tests and
+      user-space Rust tests, producing correlated PASS on x86_64 that can fail on ARM64/RISC-V.
+    mitigation_and_separation: >-
+      4-vCPU SMP KCSAN_STRICT executed on x86_64, but weak-memory architectures remain explicitly
+      unverified and preserved as EXPLICIT_UNKNOWN.
+    residual_status: "EXPLICIT_UNKNOWN (ARM64 / RISC-V weak memory ordering)"
+
+  - id: "CCF-04"
+    category: "Shared Evidence-Generation Dependency"
+    components_affected: ["eBPF Shadow Telemetry", "AtgreSQL Collector", "OS Readiness Monitor"]
+    shared_element: "256 KiB BPF ringbuf and single host kernel clock/tracing pipeline"
+    failure_mechanism: >-
+      Under syscall bursts (proved by R005 40,000 prctl flood: dropped=31,809), telemetry loss
+      simultaneously blinds both AtgreSQL evidence ingestion and OS monitoring. If OS treats
+      'no anomaly events received' as 'enforced PASS', a correlated blind spot occurs.
+    mitigation_and_separation: >-
+      Enforce INV-CA-003: ringbuf_dropped_events > 0 or telemetry heartbeat loss forces OS
+      observability state to DROPPED/DEGRADED; observability never substitutes for enforcement.
+    residual_status: "SPECIFIED; RUNTIME_MONITOR_HOLD"
+
+  - id: "CCF-05"
+    category: "Shared Cryptographic / Clock Assumptions"
+    components_affected: ["Offline/HSM Policy Signer", "OS Approval Expiry", "Kern Epoch Check"]
+    shared_element: "Wall-clock timestamps for approval expiration vs. monotonic epoch counters"
+    failure_mechanism: >-
+      Clock skew or rollback across Zone 3 and Zone 1 could permit expired approvals to appear valid
+      or cause premature denial of valid epochs.
+    mitigation_and_separation: >-
+      Kern relies strictly on monotonic uint64 epoch counters (never wall-clock time) for replay
+      and rollback prevention; approval expiry is enforced in Zone 3 prior to signing.
+    residual_status: "SPECIFIED; HOLD"

@@ -1,0 +1,14 @@
+[package]
+name = "atg-bitseq-pipe"
+version = "0.3.5"
+edition = "2021"
+license = "MIT"
+description = "Ingridge Kern R003.5 zero-dependency safe Rust bit-sequence & spatial stencil pipe (7.4.0 ABI pinned)"
+
+[features]
+default = []
+c-parity-ffi = []
+
+[dependencies]
+
+[build-dependencies]

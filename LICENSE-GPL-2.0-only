@@ -1,0 +1,10 @@
+GNU GENERAL PUBLIC LICENSE
+Version 2, June 1991
+
+SPDX-License-Identifier: GPL-2.0-only
+
+Applies EXCLUSIVELY to kernel-facing KUnit and eBPF harness files isolated under
+harnesses/kunit/ and harnesses/ebpf/. The clean-room Rust crates and C cores under
+core/ are licensed strictly under MIT (see LICENSE-MIT and LICENSING_BOUNDARY.md).
+
+Full canonical text: https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt

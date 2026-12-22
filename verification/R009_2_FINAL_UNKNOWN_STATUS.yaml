@@ -1,0 +1,26 @@
+schema_version: "1.0"
+task_id: "INGRIDGE_KERN_R009_2_FINAL_UNKNOWN_STATUS"
+date: "2026-12-22"
+governance_status: "HOLD"
+human_gate: "HUMAN_ONLY"
+
+unknown_closure_ledger:
+  UNK-R007-02:
+    title: "Native Linux 7.4.0 x86_64 Full-Stack eBPF (R002.5 v3 / R003.5 / R004) & Ringbuf Flood"
+    status: "CLOSED_NATIVE_740_X86_64_FULL_STACK_EBPF_AND_FLOOD_PASS_WITH_V3_R002_5"
+    closed_in: "R009.2"
+    closure_basis: "STAGE 0..4 all PASS; CE-91-01 closed in R002.5 v3 with live drop accounting (18,155 drops), exact conservation (40,000==40,000), 4T SMP (lost_updates=0), full 4,194,309-state post-ftrace KUnit PASS, operational single-instance loader guard T1..T4 PASS, and 5/5 measurement fault injection rejection."
+
+  preserved_explicit_unknowns:
+    - id: "UNK-R007-01"
+      status: "EXPLICIT_UNKNOWN_REQUIRES_BARE_METAL"
+    - id: "UNK-R007-04-OOM"
+      status: "EXPLICIT_UNKNOWN_REQUIRES_HOST_CGROUP_OOM_INJECTION"
+    - id: "UNK-R009_1-ARM64-TRAMPOLINE"
+      status: "EXPLICIT_UNKNOWN_REQUIRES_ARM64_NATIVE_740_EBPF_VM"
+    - id: "UNK-R009_1-LIVE-DAEMON-INGEST"
+      status: "EXPLICIT_UNKNOWN_REQUIRES_LIVE_ZONE3_DAEMON_WIRING"
+    - id: "UNK-R009_1-UNPROJECTED-OPENAT2"
+      status: "EXPLICIT_UNKNOWN_OUTSIDE_14BIT_PROJECTION"
+    - id: "UNK-R009_1-KERNEL-INTERNAL-SOCK"
+      status: "UNMONITORED_OUT_OF_SCOPE_EXPLICIT_UNKNOWN"

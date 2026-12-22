@@ -1,0 +1,54 @@
+schema_version: "1.0"
+addendum_id: "R009_1_ADDENDUM_SIEVE_INGRIDGE_OS_001"
+date: "2026-12-22"
+governance_status: "HOLD"
+human_gate: "HUMAN_ONLY"
+
+counterexamples:
+  - id: "CE-91-01"
+    check_id: "S91-04"
+    severity: "HIGH"
+    violated_controls: ["CCF-07", "INV-CA-003"]
+    component: "R002.5 atg_openat2_telemetry.bpf.c"
+    observed_evidence: >
+      Source audit and S91-04 check confirmed atg_openat2_telemetry.bpf.c defines only
+      atg_openat2_rb (BPF_MAP_TYPE_RINGBUF, 1 MiB) and has NO per-CPU drop counter map.
+      On bpf_ringbuf_reserve() returning NULL, lines 38-40 execute 'if (!ev) return 0;',
+      silently discarding telemetry without incrementing any ringbuf_dropped_events counter.
+    required_remediation: >
+      In a future authorized v3 revision (never mutating frozen v2 bundles), add a
+      BPF_MAP_TYPE_PERCPU_ARRAY stats map with __sync_fetch_and_add drop accounting
+      matching R003.5 and R004.
+
+  - id: "CE-91-02"
+    check_id: "S91-08"
+    severity: "MEDIUM"
+    violated_controls: ["S91-08_DUPLICATE_ATTACH_FAIL_CLOSED_ASSUMPTION"]
+    component: "R004 atg_r004_s4_lsm_shadow.bpf.c / Userspace Loader Contract"
+    observed_evidence: >
+      Inside native Linux 7.4.0-gc912c0c963de (-smp 4), attempting a second concurrent
+      bpf_program__attach() of ik_s4_socket_create (lsm/socket_create) while already
+      attached returned load_rc=0, second_link_created=1, errno=0
+      (SUCCESS_MULTI_LINK_ALLOWED_BY_KERNEL) instead of -EBUSY.
+    security_and_operational_impact: >
+      Linux 7.4.0 BPF LSM trampolines intentionally support multi-link attachment.
+      Relying on the kernel to reject duplicate R004 attachment with -EBUSY is false;
+      an unguarded loader could attach duplicate shadow hooks, doubling overhead and
+      splitting ringbuf accounting.
+    required_remediation: >
+      Enforce single-instance attachment in the userspace loader using an exclusive
+      OS flock lockfile and O_EXCL bpffs link pin path (failing closed if pin exists).
+
+architectural_boundary_observations:
+  - id: "OBS-91-01"
+    check_id: "S91-05"
+    summary: "Pre-tracepoint gap verified: kernel io_init_req() rejects opcode=65 and sqe_flags=0x80 with -EINVAL before tracepoint/io_uring/io_uring_submit_req fires (run_cnt_delta=0, total_delta=0, shadow_reject_delta=0)."
+  - id: "OBS-91-02"
+    check_id: "S91-06"
+    summary: "CE-08 boundary verified: __sock_create() rejects socket(99, SOCK_STREAM, 0) with -EAFNOSUPPORT before security_socket_create() fires (sock_run_cnt_delta=0, stats_total_delta=0)."
+  - id: "OBS-91-03"
+    check_id: "S91-09"
+    summary: "R004 ik_s4_socket_create calls bump_stat(0) before 'if (kern) return 0;'. During S91-09 zero kern=1 sockets fired (A=B=C=D+E=40000 exact), but under kernel-internal sock_create_kern() activity, C - (D + E) would equal the kern=1 count."
+  - id: "OBS-91-04"
+    check_id: "S91-04"
+    summary: "Unmonitored fs/namei.c inline fast paths (e.g., lookup_fast, walk_component, step_into, nd_jump_root) are not individually kprobe-hooked; R002.5 observes at sys_enter_openat2 boundary only."

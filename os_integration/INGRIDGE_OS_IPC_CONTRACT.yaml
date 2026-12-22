@@ -1,0 +1,88 @@
+schema_version: "1.0"
+contract_id: "INGRIDGE_OS_IPC_CONTRACT"
+project: "Ingridge OS / Ingridge Kern"
+governance_status: "HOLD"
+human_gate: "HUMAN_ONLY"
+
+directionality_policy:
+  summary: "Strictly unidirectional channels; Zone 1 (In-Furnace) has zero write access to Zone 3 (Control Plane / Policy Signer / AtgreSQL)."
+  prohibited_paths:
+    - "Zone 1 -> ingridge-workbench direct RPC or filesystem write"
+    - "Zone 1 -> policy_signer direct invocation or key access"
+    - "Zone 1 -> AtgreSQL direct SQL/socket connection"
+    - "Kernel/eBPF -> control-plane mutation or automatic policy promotion"
+    - "Arbitrary syscall passthrough outside SYSCALL_ALLOWLIST_PROFILE.yaml"
+
+channels:
+  - name: "CH_POLICY_SNAPSHOT_PULL"
+    direction: "Zone 3 (Control Plane) -> Zone 1 (In-Furnace)"
+    access_mode: "READ_ONLY_FROM_ZONE_1"
+    transport: "Read-only shared memory page (memfd sealed F_SEAL_WRITE|F_SEAL_SHRINK|F_SEAL_GROW) or virtio-ro"
+    payload_schema:
+      epoch: "uint64 (strictly monotonic; rollback uses new higher epoch carrying prior verified payload)"
+      abi_ref_commit: "c912c0c963de8cfd561de2f7711a06eb3a623f6c"
+      payload_type: "enum[D1_OPEN_FLAGS_LUT, R003_5_BITSEQ_LUT, R004_S4_POLICY]"
+      payload_bytes: "fixed-size immutable struct (D1=32832B, R003.5=2096B, S4=88B)"
+      fnv1a_64: "uint64 (verified before RCU publish)"
+      sha256_hex: "64-char hex digest"
+      ed25519_sig_hex: "128-char hex signature from Zone 3 offline/HSM key"
+    failure_behavior: "Fail-Closed (-EINVAL); retain current active immutable epoch; emit audit alert."
+
+  - name: "CH_QUARANTINE_QUEUE_SUBMIT"
+    direction: "Zone 1 (In-Furnace) -> Zone 2 (Quarantine Queue) -> Zone 3 (Sieve)"
+    access_mode: "APPEND_ONLY_BOUNDED"
+    transport: "Fixed-size lockless SPSC/MPSC ring over isolated IPC pipe (no readback of Zone 3 state)"
+    limits:
+      max_item_bytes: 65536
+      max_queue_depth: 1024
+      rate_limit_items_per_sec: 100
+      overflow_policy: "DROP_NEW_AND_RETURN_EAGAIN (Fail-Closed; never block Zone 3)"
+    payload_schema:
+      submission_id: "uuid_v4"
+      source_epoch: "uint64"
+      artifact_kind: "enum[PROPOSED_PATCH, ANALYSIS_REPORT, EVIDENCE_BUNDLE]"
+      content_sha256: "64-char hex"
+      payload_bytes: "opaque bytes (validated via K1 UTF-8/path quarantine before enqueue)"
+    zone_3_handling: "Sieve consumes asynchronously, runs adversarial verification, and stages results for HUMAN_ONLY review in ingridge-workbench."
+
+  - name: "CH_EBPF_SHADOW_TELEMETRY"
+    direction: "Zone 2 (Kernel eBPF) -> Zone 3 (AtgreSQL Telemetry Collector)"
+    access_mode: "BEST_EFFORT_OBSERVATIONAL_ONLY"
+    transport: "BPF_MAP_TYPE_RINGBUF (256 KiB) + per-CPU stats array"
+    guarantees:
+      lossless: false
+      enforcement_capable: false
+      mandatory_counters: ["total_events", "shadow_anomalies", "ringbuf_dropped_events"]
+    note: "R005 40,000 prctl flood confirmed dropped=31,809 with 0 forced behavior mutations; drops trigger Zone 3 visibility alert, never Zone 1 bypass."
+
+# ==================== R006 ADDENDUM: CORRECTNESS ASSURANCE BOUNDARIES ====================
+producer_consumer_semantic_invariants:
+  canonical_encoding: "Little-endian fixed-width binary structs with explicit schema_version and abi_ref_commit"
+  precedence_rule: "forbidden_mask strictly overrides allowed_mask; any bit outside pinned 7.4.0 VALID_MASK returns -EINVAL"
+  verification_requirement: "Independent semantic equivalence test suite authored outside runtime C/Rust implementation lineage (CA-03)"
+
+message_identity_and_replay_protection:
+  mandatory_fields: ["schema_version", "message_seq (monotonic uint64)", "policy_epoch (monotonic uint64)", "nonce_128", "payload_sha256"]
+  replay_rule: "Reject any message with message_seq <= last_accepted_seq or policy_epoch <= active_epoch (-EINVAL/-EALREADY)"
+  duplicate_and_reorder_handling: "Fail-Closed rejection; transition IPC state -> DUPLICATED/REORDERED and OS -> DEGRADED (FAIL-04)"
+
+schema_compatibility_and_rejection_rules:
+  supported_schema_versions: ["1.0"]
+  unknown_version_action: "REJECT_FAIL_CLOSED (-EINVAL)"
+  trailing_or_truncated_bytes_action: "REJECT_FAIL_CLOSED (-EINVAL)"
+  ambiguous_encoding_action: "REJECT_FAIL_CLOSED (-EINVAL)"
+
+authority_separation:
+  rule: "Successful IPC delivery proves transport framing only—never policy safety, Kern readiness, or human authorization (INV-CA-001/002)."
+  zone_1_authority: "May validate and reject envelopes locally; may NEVER sign, approve, or promote policies."
+  zone_3_authority: "May stage and distribute signed epochs; may NEVER assert Kern enforcement PASS from IPC success alone."
+
+failure_and_timeout_semantics:
+  heartbeat_timeout_ms: 1000
+  on_zone_1_timeout: "OS transitions to DEGRADED; halt new AI task dispatch (INV-CA-005)"
+  on_zone_3_timeout: "Kern retains last verified immutable active policy epoch (INV-CA-004); freeze updates"
+  on_queue_overflow: "Drop new Zone 1 submissions with -EAGAIN; preserve drop counters"
+
+evidence_provenance_requirements:
+  every_transition_record: ["transition_id", "source_domain", "artifact_sha256", "epoch", "timestamp_utc", "verdict"]
+  telemetry_caveat: "eBPF ringbuf events carry ringbuf_dropped_events; any drop > 0 marks evidence DROPPED and degrades OS observability (INV-CA-003)."

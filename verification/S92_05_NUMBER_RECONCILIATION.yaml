@@ -1,0 +1,66 @@
+schema_version: "1.0"
+task_id: "INGRIDGE_KERN_R010_PREPUBLISH_STAGING_GH_HF"
+stage: "STAGE_0_PREFLIGHT_AND_S92_05_LOG_RECONCILIATION"
+date: "2026-12-22"
+
+pinned_release_asset_sha256:
+  r002_5_v2_bundle_historical: "d90d7dd524c2cd4f323ed5b6e3d1e3c5b1210d9bdd89828559012a0e7d995ccf"
+  r002_5_v3_bundle_current: "3fb9b1a6f1c4dd6478b9ec4dd23d2e0c0e2ea1f9ad4ee8280562adffe5c01cea"
+  r003_5_r004_v2_bundle: "4e7d9648be9359d130f8ed28641ca3831c45a9dbaa13435ade5674073525e4df"
+  r008_handoff_bundle: "f1d27bb8a0252b40128616b65be5b372b76c3c172b9d85fa6b074ac493f34b93"
+  tools_ik_ebpf_single_instance_guard_c: "3e5edd10662815339cc02a8538bbe2feef13f079f8fc1f48ee0c995f90376740"
+
+s92_05_r002_5_v3_number_reconciliation:
+  source_log: "ingridge_kern_r009_2_ce91_01_remediation/logs/stage3_r002_5_v3_live_front_back_smp.log"
+  ringbuf_size_bytes: 1048576
+  record_size_bytes: 48  # sizeof(struct atg_openat2_event)=40 + BPF_RINGBUF_HDR_SZ=8
+  ringbuf_exact_record_capacity: 21845  # floor(1048576 / 48) = 21845
+  cumulative_breakdown:
+    - phase: "S92-01..S92-03 (active consumer, drained)"
+      events_submitted: 40055
+      ringbuf_dropped_delta: 0
+      cumulative_dropped: 0
+    - phase: "S92-04 (4T SMP burst, 40,000 openat2, consumer not polling)"
+      events_submitted: 40000
+      events_fit_in_1MiB_ringbuf: 21845
+      ringbuf_dropped_delta: 18155  # 40000 - 21845 = 18155
+      cumulative_dropped: 18155
+    - phase: "S92-05 (paused consumer flood, 40,000 openat2 after drain)"
+      events_submitted: 40000
+      events_fit_in_1MiB_ringbuf: 21845
+      ringbuf_dropped_delta: 18155  # 40000 - 21845 = 18155
+      cumulative_dropped: 36310     # 18155 + 18155 = 36310 (latch_before)
+    - phase: "S92-05 post-flood recovery latch (drain + 20 normal openat2)"
+      events_submitted: 20
+      events_delivered: 20
+      ringbuf_dropped_delta: 0
+      cumulative_dropped: 36310     # latch_after (monotonically non-decreasing)
+  unexplained_residuals: 0
+
+s91_09_to_s91_12_r004_number_reconciliation:
+  source_log: "ingridge_kern_r009_1_sieve_addendum/logs/s91_09_12_flood_conservation_and_latch.log"
+  ringbuf_size_bytes: 262144
+  record_size_bytes: 32  # sizeof(struct ik_r004_event)=24 + BPF_RINGBUF_HDR_SZ=8
+  ringbuf_exact_record_capacity: 8191  # floor(262144 / 32) - 1 guard slot = 8191
+  cumulative_breakdown:
+    - phase: "S91-09 (active consumer, 40,000 prctl)"
+      events_submitted: 40000
+      events_delivered: 40000
+      ringbuf_dropped_delta: 0
+      cumulative_dropped: 0
+    - phase: "S91-10 (4T SMP flood, 60,000 syscalls, consumer not polling)"
+      events_submitted: 60000
+      events_fit_in_256KiB_ringbuf: 8191
+      ringbuf_dropped_delta: 51809  # 60000 - 8191 = 51809
+      cumulative_dropped: 51809
+    - phase: "S91-11 (paused consumer saturation, 40,000 prctl after drain)"
+      events_submitted: 40000
+      events_fit_in_256KiB_ringbuf: 8191
+      ringbuf_dropped_delta: 31809  # 40000 - 8191 = 31809
+      cumulative_dropped: 83618     # 51809 + 31809 = 83618 (dropped_before)
+    - phase: "S91-12 post-flood recovery latch (drain + 20 normal prctl)"
+      events_submitted: 20
+      events_delivered: 20
+      ringbuf_dropped_delta: 0
+      cumulative_dropped: 83618     # dropped_after (monotonically non-decreasing)
+  unexplained_residuals: 0

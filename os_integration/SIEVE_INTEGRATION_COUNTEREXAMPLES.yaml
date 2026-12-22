@@ -1,0 +1,92 @@
+schema_version: "1.0"
+spec_id: "SIEVE_INTEGRATION_COUNTEREXAMPLES"
+addendum_id: "R006_ADDENDUM_CORRECTNESS_ASSURANCE_001"
+governance:
+  current_status: "HOLD"
+  final_authority: "HUMAN_ONLY"
+  note: >-
+    All 10 required counterexample patterns were evaluated against the unguarded (naive)
+    composition model vs. the guarded R006-Addendum model via sieve_ca_explorer.py.
+    Guard closure holds ONLY within the bounded abstract model; runtime implementation
+    remains UNVERIFIED / HOLD.
+
+counterexample_catalog:
+  - id: "CE-INT-01"
+    pattern: "Kern PASS + OS PASS + integrated invariant FAIL"
+    violated_invariant: "INV-CA-001"
+    naive_trace: ["SHARED_ORACLE_CORRELATED_PASS", "HUMAN_APPROVE_BOUND", "NAIVE_ACTIVATE_ON_SIG"]
+    mechanism: "Both Kern and OS pass against a shared flawed oracle (cf. R002 AG1 ACC_MODE(3)==6) and self-certify readiness."
+    guarded_mitigation: "Require independent KUnit header compile-time oracle + acyclic assurance graph (DEP-01..DEP-05)."
+    status: "BLOCKED_IN_MODEL; RUNTIME_HOLD"
+
+  - id: "CE-INT-02"
+    pattern: "Valid signature + stale epoch + unauthorized activation"
+    violated_invariant: "INV-CA-002"
+    naive_trace: ["SIEVE_VERIFY_OK", "APPROVAL_REUSE_STALE_EPOCH", "NAIVE_ACTIVATE_ON_SIG"]
+    mechanism: "A genuinely signed older policy bundle is replayed and activated because only signature validity was checked."
+    guarded_mitigation: "Kern enforces strict monotonic epoch > current_epoch + independent config/scope check before RCU swap."
+    status: "BLOCKED_IN_MODEL; RUNTIME_HOLD"
+
+  - id: "CE-INT-03"
+    pattern: "Approved artifact + post-approval mutation"
+    violated_invariant: "INV-CA-006"
+    naive_trace: ["SIEVE_VERIFY_OK", "HUMAN_APPROVE_BOUND", "POST_APPROVAL_MUTATION_UNBOUND", "NAIVE_ACTIVATE_ON_SIG"]
+    mechanism: "Artifact or config is altered after HUMAN_ONLY sign-off; unbound approval token is reused."
+    guarded_mitigation: "Approval token cryptographically binds exact artifact SHA-256, epoch, and config; any mutation revokes approval -> UNVERIFIED."
+    status: "BLOCKED_IN_MODEL; RUNTIME_HOLD"
+
+  - id: "CE-INT-04"
+    pattern: "Shadow observation PASS + enforcement failure"
+    violated_invariant: "INV-CA-003"
+    naive_trace: ["SIEVE_VERIFY_OK", "HUMAN_APPROVE_BOUND", "SHADOW_ONLY_TREATED_AS_ENFORCED"]
+    mechanism: "Non-invasive eBPF shadow telemetry reports 0 anomalies while enforcement hook is SHADOW_ONLY or not attached."
+    guarded_mitigation: "Explicit separation between SHADOW_ONLY and ENFORCED states in SYSCALL_ALLOWLIST_PROFILE.yaml and readiness gate."
+    status: "BLOCKED_IN_MODEL; RUNTIME_HOLD"
+
+  - id: "CE-INT-05"
+    pattern: "Telemetry dropped + false evidence completeness"
+    violated_invariant: "INV-CA-003"
+    naive_trace: ["KERN_FAIL_OS_STILL_READY", "IMPLICIT_RECOVERY_WITHOUT_VERIFY", "TELEMETRY_DROP_IGNORED"]
+    mechanism: "Under 40,000 prctl flood (R005 empirical dropped=31,809), OS ignores ringbuf_dropped_events and reports READY."
+    guarded_mitigation: "Any ringbuf_dropped_events delta transitions evidence -> DROPPED and OS -> DEGRADED."
+    status: "BLOCKED_IN_MODEL; RUNTIME_HOLD"
+
+  - id: "CE-INT-06"
+    pattern: "OS failure + containment bypass"
+    violated_invariant: "INV-CA-004"
+    naive_trace: ["OS_FAIL_CONTAINMENT_BYPASS"]
+    mechanism: "Control-plane crash tears down policy state or falls open to BYPASSED in Zone 1."
+    guarded_mitigation: "Zone 1 retains its last verified immutable RCU policy snapshot locally; OS outage freezes updates without disabling containment."
+    status: "BLOCKED_IN_MODEL; RUNTIME_HOLD"
+
+  - id: "CE-INT-07"
+    pattern: "Kern failure + OS readiness PASS"
+    violated_invariant: "INV-CA-005"
+    naive_trace: ["KERN_FAIL_OS_STILL_READY"]
+    mechanism: "Kern gate fails or crashes while OS control plane continues reporting integrated READY."
+    guarded_mitigation: "Missed Zone 1 epoch-echo heartbeat or gate error forces OS -> DEGRADED and halts dispatch."
+    status: "BLOCKED_IN_MODEL; RUNTIME_HOLD"
+
+  - id: "CE-INT-08"
+    pattern: "IPC replay + duplicate state transition"
+    violated_invariant: "INV-CA-002"
+    naive_trace: ["SIEVE_VERIFY_OK", "HUMAN_APPROVE_BOUND", "IPC_REPLAY_DUPLICATE_ACTIVATION"]
+    mechanism: "Duplicated IPC message triggers a second state transition or overwrites active epoch state."
+    guarded_mitigation: "Strict monotonic message_seq + idempotent/reject-on-duplicate check (FAIL-04) degrades IPC -> DUPLICATED."
+    status: "BLOCKED_IN_MODEL; RUNTIME_HOLD"
+
+  - id: "CE-INT-09"
+    pattern: "Concurrent epoch updates + inconsistent active policy"
+    violated_invariant: "INV-CA-002"
+    naive_trace: ["CONCURRENT_WRITER_RACE_WITHOUT_BACKPRESSURE"]
+    mechanism: "Parallel policy writers interleave updates or exhaust reclaim slots, causing torn or inconsistent active policy."
+    guarded_mitigation: "Serialized writer lock + atomic pointer swap + bounded pending_reclaim=64 / hysteresis=32 (-EAGAIN) verified in R004 D1/D3 and 4-vCPU KCSAN_STRICT."
+    status: "BLOCKED_IN_MODEL_AND_X86_64_UNIT; WEAK_MEMORY_EXPLICIT_UNKNOWN"
+
+  - id: "CE-INT-10"
+    pattern: "Shared oracle defect + correlated component PASS"
+    violated_invariant: "INV-CA-001"
+    naive_trace: ["SHARED_ORACLE_CORRELATED_PASS", "HUMAN_APPROVE_BOUND", "NAIVE_ACTIVATE_ON_SIG"]
+    mechanism: "Shared header/constant extraction bug passes all user-space tests simultaneously."
+    guarded_mitigation: "Independent in-kernel KUnit compile-time assertions against real pinned UAPI headers (CCF-01)."
+    status: "BLOCKED_IN_MODEL; RUNTIME_HOLD"

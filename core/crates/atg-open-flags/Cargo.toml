@@ -1,0 +1,14 @@
+[package]
+name = "atg-open-flags"
+version = "0.2.5"
+edition = "2021"
+license = "MIT"
+description = "Ingridge Kern R002.5 — Zero-dependency safe Rust ATG open_flags verifier (32 KiB compact LUT + 7.4.0 ABI expansion)"
+
+[dependencies]
+
+[build-dependencies]
+
+[features]
+default = []
+c-parity-ffi = []

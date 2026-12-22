@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-2.0-only (Isolated kernel harness diff)
+--- a/fs/Kconfig	2026-12-22 08:07:58.929660938 +0000
++++ b/fs/Kconfig	2026-12-22 08:07:58.930660939 +0000
+@@ -427,4 +427,12 @@
+ 	  This builds the fdtable KUnit tests, which tests various aspects
+ 	  of the fdtable structure and allocation.
+ 
++config INGRIDGE_ATG_R003_5_KUNIT_TEST
++	bool "KUnit tests for Ingridge Kern R003.5 bit-sequence pipes" if !KUNIT_ALL_TESTS
++	depends on KUNIT=y
++	default KUNIT_ALL_TESTS
++	help
++	  Builds non-invasive KUnit verification suites for Ingridge Kern R003.5
++	  (K1 UTF-8/path quarantine + FPU hook, K2 bitmap, K3 7.4.0 io_uring SQE).
++
+ endmenu
+--- a/fs/Makefile	2026-12-22 08:07:58.930660939 +0000
++++ b/fs/Makefile	2026-12-22 08:07:58.930660939 +0000
+@@ -126,3 +126,5 @@
+ obj-$(CONFIG_ZONEFS_FS)		+= zonefs/
+ obj-$(CONFIG_BPF_LSM)		+= bpf_fs_kfuncs.o
+ obj-$(CONFIG_RESCTRL_FS)	+= resctrl/
++
++obj-$(CONFIG_INGRIDGE_ATG_R003_5_KUNIT_TEST) += atg_k1_utf8_path_kunit.o atg_k2_bitmap_kunit.o atg_k3_io_uring_sqe_kunit.o

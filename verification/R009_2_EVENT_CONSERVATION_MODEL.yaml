@@ -1,0 +1,43 @@
+schema_version: "1.0"
+task_id: "INGRIDGE_KERN_R009_2_CE91_01_FIX_AND_LOADER_GUARD_CLOSURE"
+date: "2026-12-22"
+
+r002_5_v3_conservation_model:
+  hook: "tracepoint/syscalls/sys_enter_openat2"
+  stats_map: "ik_r002_5_stats (BPF_MAP_TYPE_PERCPU_ARRAY, __sync_fetch_and_add)"
+  indices: { 0: "total_events (O3)", 1: "filtered_events", 2: "ringbuf_dropped_events (O4)" }
+  uninstrumented_drop_paths: 0
+  ce_91_01_status: "CLOSED_WITH_LIVE_PRIMARY_EVIDENCE"
+  derived_equations:
+    - "O3_total_events == events_filtered + reservation_attempts"
+    - "reservation_attempts == records_submitted + O4_ringbuf_dropped"
+    - "records_submitted == O5_consumed + records_pending + records_discarded"
+    - "When events_filtered == 0, records_pending == 0, records_discarded == 0: O5 + O4 == O3 == O2 == O1"
+  live_s92_03_reconciliation:
+    assurance_label: "LIVE_OBSERVED_PASS"
+    O1_userspace_completed: 40000
+    O2_run_cnt: 40000
+    O3_total_events: 40000
+    events_filtered: 0
+    O4_ringbuf_dropped: 0
+    O5_consumed: 40000
+    records_pending: 0
+    records_discarded: 0
+    unexplained_residuals: 0
+  live_s92_04_smp_4t:
+    assurance_label: "LIVE_OBSERVED_PASS"
+    O1: 40000
+    O2: 40000
+    O3: 40000
+    lost_updates: 0
+  live_s92_05_paused_consumer_flood_and_latch:
+    assurance_label_vm: "LIVE_OBSERVED_PASS"
+    flood_ok: 40000
+    O4_dropped_delta: 18155
+    post_flood_delivered: 20
+    latch_before: 36310
+    latch_after: 36310
+    monotonic_non_decreasing: true
+    cross_zone_simulator_label: "SIMULATED_PASS"
+    cross_zone_simulator_result: { evidence: "DROPPED", os: "DEGRADED", enforcement: "ENFORCED", dropped: 18155 }
+    live_zone3_daemon_label: "EXPLICIT_UNKNOWN / LIVE_UNVERIFIED"

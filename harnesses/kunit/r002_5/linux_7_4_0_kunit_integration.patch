@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-2.0-only (Isolated kernel harness diff)
+--- a/fs/Kconfig	2026-12-22 07:16:06.331088310 +0000
++++ b/fs/Kconfig	2026-12-22 07:16:06.356088310 +0000
+@@ -427,4 +427,13 @@
+ 	  This builds the fdtable KUnit tests, which tests various aspects
+ 	  of the fdtable structure and allocation.
+ 
++config ATG_OPEN_FLAGS_KUNIT_TEST
++	bool "KUnit test for Ingridge Kern ATG open_flags & RCU policy" if !KUNIT_ALL_TESTS
++	depends on KUNIT=y
++	default KUNIT_ALL_TESTS
++	help
++	  Builds the Ingridge Kern R002.5 differential KUnit tests comparing
++	  build_open_flags() against the 32 KiB compact LUT + 7.4.0 ABI core
++	  and verifying immutable RCU policy epoch swaps.
++
+ endmenu
+--- a/fs/Makefile	2026-12-22 07:16:06.332088310 +0000
++++ b/fs/Makefile	2026-12-22 07:16:06.356088310 +0000
+@@ -126,3 +126,4 @@
+ obj-$(CONFIG_ZONEFS_FS)		+= zonefs/
+ obj-$(CONFIG_BPF_LSM)		+= bpf_fs_kfuncs.o
+ obj-$(CONFIG_RESCTRL_FS)	+= resctrl/
++obj-$(CONFIG_ATG_OPEN_FLAGS_KUNIT_TEST)	+= atg_open_flags_core.o atg_open_flags_kunit.o atg_open_policy_rcu_kunit.o

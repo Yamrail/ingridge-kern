@@ -1,0 +1,42 @@
+schema_version: "1.0"
+addendum_id: "R009_1_ADDENDUM_SIEVE_ORACLE_AND_ASSURANCE_HARDENING_002"
+check_id: "S91-17"
+ccf_id: "CCF-13"
+date: "2026-12-22"
+governance_status: "HOLD"
+human_gate: "HUMAN_ONLY"
+
+assurance_separation_table:
+  - component: "Native Linux 7.4.0 x86_64 eBPF Ringbuf Flood & Monotonic Drop Counter (S91-09..12)"
+    label: "LIVE_OBSERVED_PASS"
+    evidence: "ingridge_kern_r009_1_sieve_addendum/logs/s91_09_12_flood_conservation_and_latch.log"
+    scope_limit: "Kernel producer + in-VM libbpf consumer on x86_64 QEMU VM only"
+
+  - component: "verify_degradation_and_isolation.py::CrossZoneSimulator Degradation & Recovery Latch"
+    label: "SIMULATED_PASS"
+    evidence: "ingridge_kern_r009_1_sieve_addendum/logs/s91_09_12_flood_conservation_and_latch.log"
+    can_authorize_production_readiness: false
+
+  - component: "Live Zone 3 ingridge-workbench Daemon Telemetry Ingestion & DEGRADED Latch"
+    label: "EXPLICIT_UNKNOWN"
+    sub_label: "LIVE_UNVERIFIED"
+    unknown_id: "UNK-R009_1-LIVE-DAEMON-INGEST"
+    live_daemon_available_in_test_vm: false
+    readiness_authority: "HUMAN_ONLY (HOLD)"
+
+ccf12_environment_pinned_syscall_oracle:
+  evidence: "logs/s91_18_artifact_identity_and_ccf12.log"
+  pinned_preconditions:
+    uid: 0
+    euid: 0
+    root_mount: "rootfs / rootfs rw"
+    regular_file: "/tmp/ce04_regfile (mode 0600)"
+    directory: "/tmp (mode 0755)"
+  ce04_flags_0x3_outcomes:
+    on_regular_file: "0 (PASS)"
+    on_directory: "-21 (-EISDIR, expected because ACC_MODE(3)==MAY_READ|MAY_WRITE)"
+  unpinned_errno_preconditions: 0
+
+acceptance:
+  simulator_to_live_pass_promotions: 0
+  unsupported_live_readiness_claims: 0

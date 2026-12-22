@@ -1,0 +1,52 @@
+schema_version: "1.0"
+addendum_id: "R009_1_ADDENDUM_SIEVE_INGRIDGE_OS_001"
+ccf_id: "CCF-07"
+date: "2026-12-22"
+venue: "Native Linux 7.4.0-gc912c0c963de QEMU x86_64 VM (-smp 4)"
+evidence_log: "logs/s91_09_12_flood_conservation_and_latch.log"
+
+bpf_stats_sysctl:
+  original: 0
+  during_audit: 1
+  restored_after: 0
+
+s91_09_conservation_law_active_consumer:
+  A_userspace_syscalls: 40000
+  A_breakdown: { prctl_ok: 20000, prctl_einval: 20000 }
+  B_kernel_bpf_prog_run_cnt_delta: 40000
+  C_bpf_map_total_events_delta: 40000
+  D_userspace_ringbuf_delivered: 40000
+  E_bpf_map_ringbuf_dropped_delta: 0
+  D_plus_E: 40000
+  delta_DE_vs_C: 0
+  delta_C_vs_B: 0
+  delta_C_vs_A: 0
+  conservation_exact: true
+
+s91_10_smp_4t_atomic_race_audit:
+  counter_implementation_r003_5_and_r004: "BPF_MAP_TYPE_PERCPU_ARRAY + __sync_fetch_and_add(v, 1)"
+  counter_implementation_r002_5: "NONE (CE-91-01: no drop counter map)"
+  threads: 4
+  vcpus: 4
+  A_userspace_syscalls: 60000
+  B_kernel_bpf_prog_run_cnt_delta: 60000
+  C_bpf_map_total_events_delta: 60000
+  lost_updates: 0
+
+s91_11_dead_consumer_saturation:
+  prctl_ok: 20000
+  prctl_einval: 20000
+  errno_parity: true
+  ringbuf_dropped_delta: 31809
+  vm_dmesg_warnings: 0
+
+s91_12_post_flood_recovery_latch:
+  post_flood_normal_events_sent: 20
+  post_flood_normal_events_delivered: 20
+  bpf_ringbuf_dropped_before_post_flood: 83618
+  bpf_ringbuf_dropped_after_post_flood: 83618
+  monotonic_non_decreasing: true
+  contract_validator: "verify_degradation_and_isolation.py::CrossZoneSimulator (NOT live 2-VM daemon)"
+  after_flood_state: { evidence: "DROPPED", os: "DEGRADED", enforcement: "ENFORCED", dropped: 31809 }
+  after_20_normal_events_state: { evidence: "DROPPED", os: "DEGRADED", enforcement: "ENFORCED", dropped: 31809 }
+  latch_held_no_silent_recovery: true

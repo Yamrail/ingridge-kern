@@ -1,0 +1,118 @@
+schema_version: "1.0"
+profile_id: "INGRIDGE_KERN_SYSCALL_ALLOWLIST_PROFILE"
+project: "Ingridge OS / Ingridge Kern"
+default_action: "DENY_FAIL_CLOSED (EPERM / SECCOMP_RET_ERRNO)"
+governance_status: "HOLD"
+human_gate: "HUMAN_ONLY"
+pinned_abi_reference: "c912c0c963de8cfd561de2f7711a06eb3a623f6c (7.4.0)"
+
+verified_atg_gated_syscalls:
+  - syscall: "openat2"
+    gate: "R002.5 v2 D1 (atg-open-flags, 32.0625 KiB LUT, FNV-1a 0x837b3c9a1f2adb15)"
+    status: "VERIFIED (0/4,194,309 KASAN)"
+    constraints: "Rejects unknown O_* / RESOLVE_* bits Fail-Closed; ACC_MODE(3)==6 fixed."
+
+  - syscall: "io_uring_enter / SQE submission"
+    gate: "R003.5 v2 K3 (atg-bitseq-pipe v0.3.5, IORING_OP_LAST=65, IOSQE_VALID_MASK=0x7F)"
+    status: "VERIFIED (10M fuzz + real CO-RE eBPF trigger total=20, shadow_reject=10, dropped=0)"
+    constraints: "Bit 7 SQE flag reserved (-EINVAL); IO_LINK|IO_HARDLINK combined rejected."
+
+  - syscall: "prctl"
+    gate: "R004 v2 S4 K5 (atg-cred-lsm-pipe v0.4.0, 256 B prctl LUT)"
+    status: "VERIFIED (10M fuzz + 40,000 prctl flood + 4-vCPU KCSAN_STRICT)"
+    constraints: "Allowlist restricted to pinned 7.4.0 capability/no_new_privs/securebits ops; all others Fail-Closed (-EINVAL/-EACCES)."
+
+  - syscall: "socket / setsockopt"
+    gate: "R004 v2 S4 K4 & K6 (AF_MAX=46, SOL_SOCKET=1, 128-bit SO_* mask)"
+    status: "VERIFIED (10M fuzz; note K6 W1/W2 throughput caveat in TECHNICAL_REPORT_HONEST_DISCLOSURE.md)"
+    constraints: "Only policy-permitted AFs (e.g. AF_UNIX/INET/INET6), SOCK_STREAM/DGRAM, CLOEXEC/NONBLOCK, and allowlisted SOL_SOCKET options."
+
+  - syscall: "landlock_add_rule / FS & Net access checks"
+    gate: "R004 v2 S4 K4 (4-bit Net mask 0xF) & K7 (17-bit FS mask 0x1FFFF)"
+    status: "VERIFIED (10M fuzz + K2 bitmap primitive reuse)"
+    constraints: "Any bit outside 7.4.0 LANDLOCK_ACCESS_{FS,NET}_ALL rejected (-EINVAL)."
+
+minimal_runtime_support_syscalls:
+  note: "Required for basic Zone 1 Rust/POSIX process execution; subject to tight seccomp argument filters."
+  syscalls: ["read", "write", "close", "fstat", "mmap (no PROT_EXEC+PROT_WRITE)", "munmap", "brk", "rt_sigreturn", "exit", "exit_group", "futex", "clock_gettime", "getrandom"]
+
+explicit_default_deny_surfaces:
+  rationale: "High-risk kernel surfaces NOT covered by D1/K1-K3/S4 ATG tables MUST remain strictly denied inside Zone 1 (In-Furnace)."
+  denied_groups:
+    filesystem_namespace_and_mount:
+      - "mount"
+      - "umount2"
+      - "fsmount"
+      - "fsopen"
+      - "move_mount"
+      - "open_tree"
+      - "pivot_root"
+      - "chroot"
+    process_namespace_and_debug:
+      - "unshare"
+      - "setns"
+      - "clone3"
+      - "ptrace"
+      - "process_vm_readv"
+      - "process_vm_writev"
+      - "kcmp"
+    privileged_device_and_kernel_mutation:
+      - "ioctl"
+      - "bpf"
+      - "perf_event_open"
+      - "userfaultfd"
+      - "init_module"
+      - "finit_module"
+      - "delete_module"
+      - "kexec_load"
+      - "kexec_file_load"
+      - "reboot"
+      - "swapon"
+      - "swapoff"
+      - "keyctl"
+      - "add_key"
+      - "request_key"
+
+# ==================== R006 ADDENDUM: ENFORCEMENT AUTHORITY & FAILURE ANALYSIS ====================
+enforcement_authority_matrix:
+  - syscall: "openat2"
+    enforcement_authority: "Zone 1 Kern D1 Gate + Safe Rust atg-open-flags"
+    actual_mechanism: "32.0625 KiB compressed LUT (FNV-1a 0x837b3c9a1f2adb15)"
+    enforcement_status: "VERIFIED_IN_KUNIT_AND_KASAN (0/4,194,309); RUNTIME_LSM_ENFORCEMENT_PROPOSED_HOLD"
+    bypass_and_fallback_analysis: "Legacy open/openat must be blocked or routed through openat2 by seccomp; otherwise openat2 LUT can be bypassed."
+    failure_state_behavior: "Fail-Closed (-EINVAL) on LUT integrity mismatch or unknown flag bit."
+
+  - syscall: "io_uring_enter / SQE submission"
+    enforcement_authority: "Zone 1 Kern K3 Gate + Zone 2 eBPF Shadow Telemetry"
+    actual_mechanism: "256-entry 7.4.0 ABI LUT (IORING_OP_LAST=65, IOSQE_VALID_MASK=0x7F) + tracepoint shadow"
+    enforcement_status: "VERIFIED_IN_SANDBOX_AND_CORE_EBPF_SHADOW (total=20, shadow_reject=10, dropped=0); IN_KERNEL_ENFORCEMENT_PROPOSED_HOLD"
+    bypass_and_fallback_analysis: "SQEs rejected before io_uring_submit_req are not seen by eBPF tracepoint; shadow probe never blocks."
+    failure_state_behavior: "Fail-Closed (-EINVAL) on reserved bit 7 or invalid opcode; OOM defaults strictly to -ENOMEM."
+
+  - syscall: "prctl"
+    enforcement_authority: "Zone 1 Kern S4 K5 Gate + Zone 2 BPF LSM Shadow (lsm/task_prctl)"
+    actual_mechanism: "256 B prctl LUT + 88 B immutable RCU policy snapshot"
+    enforcement_status: "VERIFIED_IN_SANDBOX_AND_4VCPU_KCSAN_STRICT; SHADOW_ONLY_IN_EBPF (40k flood: dropped=31,809, 0 forced mutations)"
+    bypass_and_fallback_analysis: "Static internal helpers in security/commoncap.c are not kprobe-hooked; enforcement must sit at top-level LSM/seccomp boundary."
+    failure_state_behavior: "Fail-Closed (-EINVAL/-EACCES) on unmapped prctl op or policy FNV-1a mismatch; telemetry drop degrades OS only (INV-CA-003)."
+
+  - syscall: "socket / setsockopt"
+    enforcement_authority: "Zone 1 Kern S4 K4/K6 Gate + Zone 2 BPF LSM Shadow (lsm/socket_create)"
+    actual_mechanism: "AF_MAX=46 bitmask + 128-bit SOL_SOCKET bitmask"
+    enforcement_status: "VERIFIED_IN_SANDBOX (10M fuzz); IN_KERNEL_ENFORCEMENT_PROPOSED_HOLD"
+    bypass_and_fallback_analysis: "Kernel-internal sock_create_kern() (kern=1) bypasses user-space socket_create; non-SOL_SOCKET levels fail-closed."
+    failure_state_behavior: "Fail-Closed (-EINVAL/-EACCES); retains active immutable policy on OS outage (INV-CA-004)."
+
+  - syscall: "landlock_add_rule / FS & Net access"
+    enforcement_authority: "Zone 1 Kern S4 K4/K7 Gate + Upstream Landlock LSM"
+    actual_mechanism: "Canonical K2 bitmap quarantine primitive (17-bit FS 0x1FFFF, 4-bit Net 0xF)"
+    enforcement_status: "VERIFIED_IN_SANDBOX (10M fuzz); RUNTIME_INTEGRATION_PROPOSED_HOLD"
+    bypass_and_fallback_analysis: "Requires Landlock LSM enabled in kernel boot args; shadow mode must NEVER be reported as ENFORCED (CE-INT-04)."
+    failure_state_behavior: "Fail-Closed (-EINVAL/-EACCES) on reserved bits or forbidden mask overlap."
+
+  - syscall: "explicit_default_deny_surfaces (mount/unshare/clone3/ioctl/ptrace/bpf/etc.)"
+    enforcement_authority: "Outer Container / Seccomp-BPF Filter (Zone 1 Boundary)"
+    actual_mechanism: "SECCOMP_RET_ERRNO(EPERM) default-deny filter"
+    enforcement_status: "PROPOSED_HOLD (Not yet deployed in native 7.4.0 rootfs VM)"
+    bypass_and_fallback_analysis: "No fallback permitted; any missing seccomp filter requires OS -> FAILED/HOLD before Zone 1 launch."
+    failure_state_behavior: "Fail-Closed refuse-to-launch Zone 1 if seccomp profile fails to load."

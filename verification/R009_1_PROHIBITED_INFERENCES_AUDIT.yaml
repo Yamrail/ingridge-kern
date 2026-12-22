@@ -1,0 +1,37 @@
+schema_version: "1.0"
+addendum_id: "R009_1_ADDENDUM_SIEVE_INGRIDGE_OS_001"
+date: "2026-12-22"
+governance_status: "HOLD"
+human_gate: "HUMAN_ONLY"
+
+r006_prohibited_inferences_enforced: 9
+r009_1_prohibited_inferences_enforced:
+  - id: "PI-91-01"
+    prohibited: "R004 attached on native 7.4.0 VM => R004 is ENFORCED"
+    actual_truth: "SHADOW_ONLY (return 0 / -ENOSYS delegation verified by S91-06)"
+    compliance: "ENFORCED"
+  - id: "PI-91-02"
+    prohibited: "CrossZoneSimulator emitted OS=DEGRADED => live 2-VM Zone 3 daemon auto-ingested live 7.4.0 ringbuf drops"
+    actual_truth: "CrossZoneSimulator only; live Zone 3 daemon ingestion remains UNK-R009_1-LIVE-DAEMON-INGEST"
+    compliance: "ENFORCED"
+  - id: "PI-91-03"
+    prohibited: "x86_64 native 7.4.0 ftrace/trampoline PASS => ARM64/RISC-V BPF trampoline/ftrace PASS"
+    actual_truth: "x86_64 only; ARM64/RISC-V remains UNK-R009_1-ARM64-TRAMPOLINE"
+    compliance: "ENFORCED"
+  - id: "PI-91-04"
+    prohibited: "KUnit/eBPF passed on QEMU VM => physical bare-metal K1 FPU crossover verified"
+    actual_truth: "UNK-R007-01 remains EXPLICIT_UNKNOWN_REQUIRES_BARE_METAL"
+    compliance: "ENFORCED"
+  - id: "PI-91-05"
+    prohibited: "Ringbuf saturation / dead consumer survived => host cgroup OOM-killer injection verified"
+    actual_truth: "UNK-R007-04-OOM remains EXPLICIT_UNKNOWN_REQUIRES_HOST_CGROUP_OOM_INJECTION"
+    compliance: "ENFORCED"
+  - id: "PI-91-06"
+    prohibited: "Zero dmesg warnings => absence of kernel bugs or unvisited race conditions"
+    actual_truth: "Zero warnings observed within finite tested workloads only"
+    compliance: "ENFORCED"
+
+acyclic_dependency_graph_audit:
+  dep_01_to_dep_05_acyclic: true
+  attach_pass_target_domain: "kern_telemetry ONLY"
+  self_promotion_to_os_sieve_or_human: "FORBIDDEN_AND_NOT_PERFORMED"

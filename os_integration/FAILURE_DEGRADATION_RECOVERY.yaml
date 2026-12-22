@@ -1,0 +1,123 @@
+schema_version: "1.0"
+spec_id: "FAILURE_DEGRADATION_RECOVERY"
+addendum_id: "R006_ADDENDUM_CORRECTNESS_ASSURANCE_001"
+finding_id: "CA-04"
+gate_id: "G_R006_07_FAILURE_AND_RECOVERY"
+governance:
+  current_status: "HOLD"
+  final_authority: "HUMAN_ONLY"
+  undefined_failure_behaviors: 0
+  implicit_recovery_to_pass_allowed: false
+
+scenarios:
+  - id: "FAIL-01"
+    scenario: "Kern unavailable while OS remains operational"
+    detection: "Zone 1 epoch-echo heartbeat timeout or syscall/gate probe error"
+    max_detection_latency_ms: 1000
+    safe_degraded_state: "OS -> DEGRADED; operational readiness -> FALSE (INV-CA-005); halt new AI task dispatch"
+    evidence_preserved: "Log missed heartbeat, last verified epoch, and timestamp in AtgreSQL"
+    recovery_authorization: "Explicit Kern health & KUnit/FNV-1a re-verification + HUMAN_ONLY clearance (INV-CA-008)"
+
+  - id: "FAIL-02"
+    scenario: "OS unavailable while Kern remains operational"
+    detection: "IPC channel disconnect / Zone 3 control-plane heartbeat absent"
+    max_detection_latency_ms: 1000
+    safe_degraded_state: "Kern retains last verified immutable active policy epoch (INV-CA-004); policy updates frozen; quarantine submissions bounded-drop with -EAGAIN"
+    evidence_preserved: "Local ring counter of frozen duration and dropped quarantine submissions"
+    recovery_authorization: "OS restarts in DEGRADED; must reconcile active epoch from Kern before resuming READY"
+
+  - id: "FAIL-03"
+    scenario: "IPC channel unavailable"
+    detection: "Read-only memfd/virtio-ro transport error or quarantine pipe EPIPE/EAGAIN"
+    max_detection_latency_ms: 500
+    safe_degraded_state: "IPC -> DISCONNECTED; Kern holds active immutable epoch; OS -> DEGRADED"
+    evidence_preserved: "Transport error code and last acknowledged sequence ID logged in AtgreSQL"
+    recovery_authorization: "Reconnect + schema handshake + active epoch reconciliation + verification"
+
+  - id: "FAIL-04"
+    scenario: "IPC messages delayed, duplicated, or reordered"
+    detection: "Monotonic message_seq and policy epoch check fails (seq <= last_seq or epoch <= active_epoch)"
+    max_detection_latency_ms: 0 # synchronous on receive
+    safe_degraded_state: "Reject message Fail-Closed (-EINVAL / -EALREADY); IPC -> DUPLICATED/REORDERED; OS -> DEGRADED"
+    evidence_preserved: "Rejected message ID, expected vs. received seq/epoch logged"
+    recovery_authorization: "Audit cause of replay/reorder; clear degraded latch only after clean sequence sync"
+
+  - id: "FAIL-05"
+    scenario: "Policy signature verification failure"
+    detection: "Ed25519 signature or SHA-256/FNV-1a mismatch at Zone 1 loader"
+    max_detection_latency_ms: 0 # synchronous before RCU publish
+    safe_degraded_state: "Reject candidate (-EINVAL); retain active immutable epoch; escalate CRITICAL alert to OS & HUMAN_ONLY"
+    evidence_preserved: "Full rejected envelope hash and signature metadata archived in AtgreSQL"
+    recovery_authorization: "HUMAN_ONLY incident review required before accepting further policy epochs"
+
+  - id: "FAIL-06"
+    scenario: "Policy epoch rollback attempt"
+    detection: "Candidate epoch <= current_epoch"
+    max_detection_latency_ms: 0 # synchronous
+    safe_degraded_state: "Reject Fail-Closed (-EINVAL); rollbacks are ONLY permitted as a new strictly higher epoch (N+2) signed by HUMAN_ONLY"
+    evidence_preserved: "Attempted rollback epoch and signer identity recorded"
+    recovery_authorization: "Explicit HUMAN_ONLY monotonic-epoch rollback procedure (POLICY_EPOCH_LIFECYCLE.yaml Stage 6)"
+
+  - id: "FAIL-07"
+    scenario: "Policy generation mismatch"
+    detection: "OS expected active epoch != Kern echoed active epoch"
+    max_detection_latency_ms: 1000
+    safe_degraded_state: "OS -> DEGRADED; block new workload scheduling until epoch divergence is resolved"
+    evidence_preserved: "OS vs. Kern epoch pair and hash digests logged"
+    recovery_authorization: "Independent epoch audit and explicit resynchronization"
+
+  - id: "FAIL-08"
+    scenario: "Evidence channel saturation"
+    detection: "Quarantine queue depth >= 1024 or rate > 100 items/s"
+    max_detection_latency_ms: 0 # synchronous
+    safe_degraded_state: "Drop new Zone 1 submissions with -EAGAIN; Zone 3 remains responsive; OS -> DEGRADED"
+    evidence_preserved: "Saturation counter and drop count preserved"
+    recovery_authorization: "Queue drain below low-water mark + explicit readiness re-check"
+
+  - id: "FAIL-09"
+    scenario: "Telemetry loss"
+    detection: "eBPF ringbuf_dropped_events delta > 0 (observed in R005 40,000 prctl flood: dropped=31,809)"
+    max_detection_latency_ms: 1000
+    safe_degraded_state: "Evidence -> DROPPED; OS -> DEGRADED (INV-CA-003: never infer enforcement PASS from missing telemetry); Kern containment continues unaffected"
+    evidence_preserved: "Per-CPU ringbuf_dropped_events counter archived in AtgreSQL"
+    recovery_authorization: "Explicit observability restoration verification before OS returns to READY"
+
+  - id: "FAIL-10"
+    scenario: "Verifier (Sieve) unavailable"
+    detection: "Sieve health probe or verification job timeout"
+    max_detection_latency_ms: 5000
+    safe_degraded_state: "All candidate policies frozen at UNVERIFIED / HOLD; zero promotion permitted"
+    evidence_preserved: "Pending queue IDs and outage window logged"
+    recovery_authorization: "Sieve restored and full verification re-executed from scratch"
+
+  - id: "FAIL-11"
+    scenario: "Partial policy installation"
+    detection: "Incomplete multi-component bundle (e.g., D1 updated without matching S4) or mid-publish OOM (-ENOMEM)"
+    max_detection_latency_ms: 0 # synchronous atomic pointer swap
+    safe_degraded_state: "Single-pointer RCU swap never exposes partial struct; multi-table bundle staged atomically or aborted with -ENOMEM; prior epoch stays active"
+    evidence_preserved: "Aborted staging transaction ID and OOM/errno logged"
+    recovery_authorization: "Clean restage of complete signed bundle under fresh verification"
+
+  - id: "FAIL-12"
+    scenario: "Restart during policy transition"
+    detection: "Boot-time epoch ledger vs. staged artifact mismatch"
+    max_detection_latency_ms: 0 # boot-time synchronous
+    safe_degraded_state: "Boot into last cryptographically sealed baseline epoch; mark interrupted transition as FAILED/HOLD"
+    evidence_preserved: "Boot recovery journal entry in AtgreSQL"
+    recovery_authorization: "HUMAN_ONLY review and re-issue of transition if still desired"
+
+  - id: "FAIL-13"
+    scenario: "Concurrent policy updates"
+    detection: "Writer mutex contention + pending_count >= 64 (backpressure latch)"
+    max_detection_latency_ms: 0 # synchronous
+    safe_degraded_state: "Serialize writers; reject excess updates with -EAGAIN once pending == 64 until drained <= 32 (hysteresis)"
+    evidence_preserved: "updates_rejected_backpressure counter logged"
+    recovery_authorization: "Automatic backpressure clear only after reader reclaim <= 32; no silent overwrite"
+
+  - id: "FAIL-14"
+    scenario: "Corrupted or incomplete state restoration"
+    detection: "Startup FNV-1a-64 / SHA-256 / signature verification failure on persisted snapshot"
+    max_detection_latency_ms: 0 # startup synchronous
+    safe_degraded_state: "Fail-Closed halt of Zone 1 launch (KERN -> FAILED, OS -> DEGRADED); refuse to boot with unverified policy"
+    evidence_preserved: "Corrupted file hash and expected manifest hash logged"
+    recovery_authorization: "HUMAN_ONLY restoration from sealed offline backup + full re-verification"

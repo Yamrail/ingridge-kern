@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: MIT
+// Single-source-of-truth 7.4.0 ABI constants for Ingridge Kern safe Rust crate.
+#![forbid(unsafe_code)]
+
+pub const O_ACCMODE: u64 = 0x3;
+pub const O_RDONLY: u64 = 0x0;
+pub const O_WRONLY: u64 = 0x1;
+pub const O_RDWR: u64 = 0x2;
+pub const O_CREAT: u64 = 0x40;
+pub const O_EXCL: u64 = 0x80;
+pub const O_TRUNC: u64 = 0x200;
+pub const O_APPEND: u64 = 0x400;
+pub const O_NONBLOCK: u64 = 0x800;
+pub const O_DSYNC: u64 = 0x1000;
+pub const O_DIRECT: u64 = 0x4000;
+pub const O_DIRECTORY: u64 = 0x10000;
+pub const O_NOFOLLOW: u64 = 0x20000;
+pub const O_CLOEXEC: u64 = 0x80000;
+pub const __O_SYNC: u64 = 0x100000;
+pub const O_PATH: u64 = 0x200000;
+pub const __O_TMPFILE: u64 = 0x400000;
+pub const O_EMPTYPATH: u64 = 0x800000;
+pub const __O_REGULAR: u64 = 0x1000000;
+pub const OPENAT2_REGULAR: u64 = 0x100000000;
+pub const RESOLVE_NO_XDEV: u64 = 0x1;
+pub const RESOLVE_NO_MAGICLINKS: u64 = 0x2;
+pub const RESOLVE_NO_SYMLINKS: u64 = 0x4;
+pub const RESOLVE_BENEATH: u64 = 0x8;
+pub const RESOLVE_IN_ROOT: u64 = 0x10;
+pub const RESOLVE_CACHED: u64 = 0x20;
+pub const MAY_WRITE: u32 = 0x2;
+pub const MAY_READ: u32 = 0x4;
+pub const MAY_APPEND: u32 = 0x8;
+pub const LOOKUP_FOLLOW: u32 = 0x1;
+pub const LOOKUP_DIRECTORY: u32 = 0x2;
+pub const LOOKUP_EMPTY: u32 = 0x8;
+pub const LOOKUP_CACHED: u32 = 0x200;
+pub const LOOKUP_OPEN: u32 = 0x10000;
+pub const LOOKUP_CREATE: u32 = 0x20000;
+pub const LOOKUP_EXCL: u32 = 0x40000;
+pub const LOOKUP_NO_SYMLINKS: u32 = 0x1000000;
+pub const LOOKUP_NO_MAGICLINKS: u32 = 0x2000000;
+pub const LOOKUP_NO_XDEV: u32 = 0x4000000;
+pub const LOOKUP_BENEATH: u32 = 0x8000000;
+pub const LOOKUP_IN_ROOT: u32 = 0x10000000;
+pub const S_IALLUGO: u64 = 0xfff;
+pub const S_IRWXUGO: u32 = 0x1ff;
+pub const S_ISVTX: u32 = 0x200;
+pub const S_IFDIR: u32 = 0x4000;
+pub const S_IFREG: u32 = 0x8000;
+pub const EINVAL_NEG: i32 = -22;
+pub const EAGAIN_NEG: i32 = -11;
+pub const ENOMEM_NEG: i32 = -12;

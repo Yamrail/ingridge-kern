@@ -1,0 +1,78 @@
+schema_version: "1.0"
+spec_id: "POLICY_EPOCH_LIFECYCLE"
+project: "Ingridge OS / Ingridge Kern"
+governance_status: "HOLD"
+human_gate: "HUMAN_ONLY"
+
+immutable_rcu_parameters:
+  policy_struct_bytes: 88
+  hot_path_heap_allocs: 0
+  max_pending_reclaim: 64
+  hysteresis_resume: 32
+  backpressure_errno: -11 # EAGAIN
+  oom_errno: -12 # ENOMEM (strict Fail-Closed; zero silent degradation)
+  integrity_hash: "FNV-1a-64 (hot verification) + SHA-256 + Ed25519 (publish boundary)"
+
+lifecycle_stages:
+  - stage: "1_AUTHOR_AND_STAGE"
+    owner: "Zone 3 (ingridge-workbench)"
+    action: "Draft candidate policy diff against pinned 7.4.0 ABI manifest; compute canonical FNV-1a-64 and SHA-256."
+    prohibition: "Zone 1 (AI / In-Furnace) cannot invoke this stage directly."
+
+  - stage: "2_SIEVE_ADVERSARIAL_CHECK"
+    owner: "Zone 3 (Sieve Verifier)"
+    action: "Run 4-way differential parity (Python/Rust/C ATG/S4_B0), boundary fuzzing, and L1d budget audit."
+    pass_gate: "0 mismatches, 0 reserved-bit leaks, 0 sanitizer faults."
+
+  - stage: "3_HUMAN_ONLY_APPROVAL_AND_SIGN"
+    owner: "Zone 3 (HUMAN_ONLY Gate + Offline/HSM Signer)"
+    action: "Human operator reviews diff and Sieve receipt; signs immutable policy bundle with monotonic epoch N+1."
+    gate: "HOLD until explicit human cryptographic approval."
+
+  - stage: "4_VERIFY_AND_ATOMIC_RCU_PUBLISH"
+    owner: "Zone 2/1 Boundary (Ingridge Kern Loader)"
+    action: >-
+      Verify Ed25519 signature, SHA-256, ABI masks (CAP_VALID_MASK_64, LANDLOCK_ACCESS_FS/NET_ALL),
+      and FNV-1a-64. Allocate new immutable 88 B snapshot (Fail-Closed -ENOMEM on OOM).
+      Check pending_count < 64 and backpressure latch (resume only when pending <= 32).
+      Atomically swap active pointer (memory_order_acq_rel) and retire previous snapshot.
+    invariants:
+      - "Readers never observe torn or intermediate policy state (0 torn reads verified in D1 16R x 4W and 4-vCPU KCSAN_STRICT)."
+      - "Stalled reader cannot cause unbounded memory growth; publish returns -EAGAIN at pending == 64."
+
+  - stage: "5_BOUNDED_RCU_RECLAIM"
+    owner: "Zone 1 (Ingridge Kern RCU Manager)"
+    action: "Reclaim retired snapshots strictly when retired_epoch < min_active_reader_epoch; clear backpressure latch once pending <= 32."
+
+  - stage: "6_DETERMINISTIC_ROLLBACK"
+    owner: "Zone 3 (HUMAN_ONLY Emergency Operator)"
+    action: >-
+      Rollback never mutates historical snapshots in place. Operator signs the last-known-good
+      immutable snapshot under a new strictly monotonic epoch (N+2) and publishes via Stage 4,
+      preserving full auditability in AtgreSQL.
+
+# ==================== R006 ADDENDUM: CORRECTNESS ASSURANCE BOUNDARIES ====================
+monotonic_epoch_validation:
+  rule: "Candidate epoch MUST satisfy candidate_epoch > active_epoch (strict uint64 monotonicity)."
+  rejection_action: "Reject stale/equal/lower epochs Fail-Closed (-EINVAL); log rollback/replay attempt (FAIL-06)."
+
+explicit_authorized_rollback_protocol:
+  in_place_downgrade_allowed: false
+  mechanism: "Human operator selects last-known-good verified snapshot, re-binds it under new strictly higher epoch (N+2), re-signs via Offline/HSM key, and publishes through Stage 4."
+  audit_trail: "Both superseded epoch N+1 and rollback epoch N+2 remain immutable in AtgreSQL."
+
+artifact_hash_bound_authorization:
+  rule: "HUMAN_ONLY approval token MUST cryptographically bind exact artifact SHA-256, policy FNV-1a-64, monotonic epoch, target ABI commit, and active config hash (CA-05 / INV-CA-006)."
+  post_approval_mutation: "Any 1-bit change invalidates approval immediately -> state reverts to UNVERIFIED / HOLD."
+  approval_replay_prevention: "Approval token is single-use per epoch and rejected if epoch <= active_epoch."
+
+partial_installation_recovery:
+  atomic_commit_boundary: "Single atomic pointer exchange (memory_order_acq_rel) for 88 B policy snapshot; multi-table bundles must stage all tables before pointer publish."
+  on_oom_or_interrupt: "Abort staging with -ENOMEM; retain prior immutable epoch active; record failed transition ID (FAIL-11/12)."
+
+concurrent_update_conflict_handling:
+  writer_serialization: "Single writer lock + bounded pending reclaim queue (max_pending=64, hysteresis=32)."
+  overflow_behavior: "Return -EAGAIN without overwriting active pointer or dropping un-reclaimed snapshots (FAIL-13)."
+
+independent_activation_verification:
+  rule: "Valid signature alone NEVER authorizes activation (INV-CA-002). Kern independently verifies signature, SHA-256, FNV-1a-64, monotonic epoch, ABI masks, and bound approval before RCU swap; OS verifies activation via independent epoch-echo check."

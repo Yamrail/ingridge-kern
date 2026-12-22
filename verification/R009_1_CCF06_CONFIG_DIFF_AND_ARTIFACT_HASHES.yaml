@@ -1,0 +1,62 @@
+schema_version: "1.0"
+addendum_id: "R009_1_ADDENDUM_SIEVE_INGRIDGE_OS_001"
+ccf_id: "CCF-06"
+date: "2026-12-22"
+
+kconfig_12_mandatory_symbols:
+  CONFIG_FTRACE: "y"
+  CONFIG_FUNCTION_TRACER: "y"
+  CONFIG_DYNAMIC_FTRACE: "y"
+  CONFIG_DYNAMIC_FTRACE_WITH_DIRECT_CALLS: "y"
+  CONFIG_HAVE_DYNAMIC_FTRACE_WITH_DIRECT_CALLS: "y"
+  CONFIG_FTRACE_MCOUNT_USE_OBJTOOL: "NOT_PRESENT_IN_CONFIG (CONFIG_FTRACE_MCOUNT_USE_CC=y)"
+  CONFIG_RETHOOK: "y"
+  CONFIG_BPF_JIT: "y"
+  CONFIG_BPF_LSM: "y"
+  CONFIG_X86_KERNEL_IBT: "y"
+  CONFIG_FINEIBT: "NOT_PRESENT_IN_CONFIG"
+  CONFIG_CFI_CLANG: "NOT_PRESENT_IN_CONFIG"
+
+implicit_symbols_enabled_by_olddefconfig:
+  - "CONFIG_TASKS_RUDE_RCU=y"
+  - "CONFIG_KPROBES_ON_FTRACE=y"
+  - "CONFIG_HAVE_FUNCTION_GRAPH_TRACER=y"
+  - "CONFIG_HAVE_FUNCTION_GRAPH_FREGS=y"
+  - "CONFIG_HAVE_FTRACE_GRAPH_FUNC=y"
+  - "CONFIG_HAVE_SINGLE_FTRACE_DIRECT_OPS=y"
+  - "CONFIG_BUILDTIME_MCOUNT_SORT=y"
+  - "CONFIG_FUNCTION_GRAPH_TRACER=y"
+  - "CONFIG_DYNAMIC_FTRACE_WITH_REGS=y"
+  - "CONFIG_DYNAMIC_FTRACE_WITH_DIRECT_CALLS=y"
+  - "CONFIG_DYNAMIC_FTRACE_WITH_ARGS=y"
+  - "CONFIG_DYNAMIC_FTRACE_WITH_JMP=y"
+  - "CONFIG_FTRACE_MCOUNT_USE_CC=y"
+
+ebusy_root_cause_attribution:
+  confirmed_mechanism: >
+    BPF LSM trampoline attachment on x86_64 requires CONFIG_DYNAMIC_FTRACE_WITH_DIRECT_CALLS=y
+    (selected via CONFIG_FUNCTION_TRACER=y + CONFIG_DYNAMIC_FTRACE=y). Without it in R009,
+    bpf_lsm_socket_create lacked a ftrace direct-call trampoline site and returned -EBUSY.
+  available_filter_functions_verified:
+    - "bpf_lsm_socket_create"
+    - "bpf_lsm_task_prctl"
+    - "security_socket_create"
+    - "security_task_prctl"
+
+post_ftrace_kunit_and_abi_reverification:
+  evidence_log: "logs/s91_02_post_ftrace_kunit_smoke.log"
+  ftrace_kunit_kconfig: ["CONFIG_FTRACE=y", "CONFIG_FUNCTION_TRACER=y", "CONFIG_DYNAMIC_FTRACE=y", "CONFIG_DYNAMIC_FTRACE_WITH_DIRECT_CALLS=y"]
+  suites_passed:
+    - "ingridge_atg_k3_io_uring_sqe (atg_k3_abi_7_4_0_pin_test: IORING_OP_LAST==65)"
+    - "ingridge_atg_s4_cred_lsm (atg_s4_abi_7_4_0_pin_test: CAP_LAST_CAP==40, AF_MAX==46; atg_s4_k4_k7_fail_closed_test)"
+  live_ftrace_bzimage_ce01_04_parity: "100% identical to unattached baseline (ce01=-22, ce02=0, ce03=-22, ce04=-21 on /tmp)"
+  behavioral_drift_vs_r009_non_ftrace: "NONE"
+
+s91_03_chain_of_custody_sha256:
+  resolved_dot_config: "c21870d31a09b360f84938015b263fd93101380413d83d372b984e8b8a691de6"
+  config_diff_patch: "5cea5c3dd42b64caf93e50f13d45adbdd4ebb2136cc4f7813babe6bc4f68bf3d"
+  bzImage: "51fd09736e19cc5761ba00c7132a8f076096ce937314d2e04dfd843c43f688b6"
+  vmlinux_h: "89ce3c75a6424faa1e4dc53e20996e5dd294ba5ccd25d2cd76061f357d6f610f"
+  atg_openat2_telemetry_bpf_o: "0b8a7edbf50e8bbac2865f1d45161a8d8bc839bc07b6613be3772da503dca4d7"
+  atg_r003_5_shadow_bpf_o: "400339f4fca352a2b752683bfa064c1ba35fedf849d5f17d332722a9a24cddb7"
+  atg_r004_s4_lsm_shadow_bpf_o: "5eeaba7a6e1f8db9e8ecc86670de5bec764311dda2d14e9842e2139c8e87550f"

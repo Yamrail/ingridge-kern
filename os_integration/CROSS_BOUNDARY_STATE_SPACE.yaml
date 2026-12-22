@@ -1,0 +1,53 @@
+schema_version: "1.0"
+spec_id: "CROSS_BOUNDARY_STATE_SPACE"
+addendum_id: "R006_ADDENDUM_CORRECTNESS_ASSURANCE_001"
+gate_id: "G_R006_06_CROSS_BOUNDARY_STATE_SPACE"
+governance:
+  current_status: "HOLD"
+  final_authority: "HUMAN_ONLY"
+
+state_dimensions:
+  kern_state: ["READY", "DEGRADED", "FAILED", "UNKNOWN"]
+  os_state: ["READY", "DEGRADED", "FAILED", "UNKNOWN"]
+  policy_state: ["UNVERIFIED", "VERIFIED", "STAGED", "ACTIVE", "REVOKED", "ROLLBACK_PENDING", "UNKNOWN"]
+  ipc_state: ["CONNECTED", "DISCONNECTED", "DELAYED", "DUPLICATED", "REORDERED", "CORRUPTED", "UNKNOWN"]
+  evidence_state: ["COMPLETE", "PARTIAL", "DROPPED", "CORRUPTED", "UNAVAILABLE", "UNKNOWN"]
+  authorization_state: ["NOT_REQUESTED", "PENDING", "APPROVED", "REJECTED", "EXPIRED", "REVOKED", "UNKNOWN"]
+  enforcement_state: ["ENFORCED", "SHADOW_ONLY", "BYPASSED", "FAILED", "UNKNOWN"]
+
+mandatory_invariants:
+  INV-CA-001: "No component may promote another component's self-reported PASS into an independent correctness guarantee."
+  INV-CA-002: "A valid policy signature does not authorize activation unless epoch, scope, configuration, and authorization constraints are independently satisfied."
+  INV-CA-003: "Loss of observability must not be interpreted as evidence of successful enforcement."
+  INV-CA-004: "Failure of the OS control plane must not silently disable Kern containment."
+  INV-CA-005: "Failure of Kern containment must not permit the OS control plane to report integrated operational readiness."
+  INV-CA-006: "HUMAN_ONLY approval must remain bound to the exact verified artifact and policy configuration."
+  INV-CA-007: "Unknown or unverified cross-boundary states must never be converted into PASS."
+  INV-CA-008: "Recovery from a degraded or failed state requires explicit verification of the relevant invariants before operational readiness can be restored."
+
+bounded_exploration_accounting:
+  explorer_script: "sieve_ca_explorer.py (abstract BFS over 7 dimensions + epoch_fresh/hash_bound/oracle_divergent flags)"
+  full_7dim_cartesian_size: 164640
+  naive_unguarded_model:
+    reachable_states: 283
+    transitions_checked: 1159
+    invariants_violated: ["INV-CA-001", "INV-CA-002", "INV-CA-003", "INV-CA-004", "INV-CA-005", "INV-CA-006", "INV-CA-007", "INV-CA-008"]
+    verdict: "FAIL (All 8 invariants reachable in unsafe compositions)"
+  guarded_r006_model:
+    reachable_states: 34
+    transitions_checked: 74
+    invariants_violated: []
+    verdict: "MODEL_INVARIANTS_HELD_IN_BOUNDED_SCOPE (Runtime implementation remains UNVERIFIED / HOLD)"
+  justified_unreachable_states:
+    - "ACTIVE + ENFORCED with auth != APPROVED (blocked by Stage 3/4 activation guard)"
+    - "OS=FAILED + ENFORCEMENT=BYPASSED (blocked by Zone 1 local immutable snapshot retention)"
+    - "KERN=FAILED + OS=READY (blocked by OS readiness degradation gate)"
+  explicit_unknown_unexplored_regions:
+    - "164,606 states outside the 34-state bounded abstract reachability graph"
+    - "Real kernel-space concurrent crash/power-loss interleavings during RCU policy swap"
+    - "Weak memory ordering (ARM64/RISC-V) interleavings across multiple writers and stalled readers"
+    - "Physical bare-metal FPU/SIMD interrupt preemption interactions"
+  scope_disclaimer: >-
+    Bounded BFS proves only that the modeled abstract transition guards block the 8 specified
+    invariant violations within the 34 reachable abstract states. It does NOT constitute
+    exhaustive verification of the unimplemented runtime IPC layer or physical hardware behavior.

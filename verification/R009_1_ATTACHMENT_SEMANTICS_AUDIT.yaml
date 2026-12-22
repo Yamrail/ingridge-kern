@@ -1,0 +1,32 @@
+schema_version: "1.0"
+addendum_id: "R009_1_ADDENDUM_SIEVE_ORACLE_AND_ASSURANCE_HARDENING_002"
+check_id: "S91-16"
+ccf_id: "CCF-11"
+date: "2026-12-22"
+
+attachment_semantics:
+  api: "libbpf bpf_program__attach() -> BPF_LINK_CREATE (BPF_LSM_MAC / BPF_TRACE_RAW_TP)"
+  link_ownership: "FD-backed bpf_link owned by creating process (auto-detached on FD close / bpf_link__destroy unless pinned in bpffs)"
+  documented_linux_7_4_0_duplicate_behavior: >
+    BPF LSM trampolines (bpf_trampoline_link_prog) explicitly support multiple concurrent
+    bpf_link attachments on the same LSM hook (lsm/socket_create, lsm/task_prctl).
+    Duplicate attachment succeeds with errno=0 and creates an independent link ID.
+
+reclassification_of_ce_91_02:
+  prior_label_in_addendum_001: "CE-91-02 (flagged under S91-08)"
+  hardened_classification: "VERIFICATION_SYSTEM_COUNTEREXAMPLE (Test Specification Overconstraint — CCF-11 / PI-R009-09)"
+  implementation_defect: false
+  explanation: >
+    The Linux 7.4.0 kernel and unmodified R004 eBPF object behaved according to documented
+    BPF LSM multi-link semantics. The failure in S91-08 was an overconstrained test
+    expectation assuming -EBUSY on duplicate attach. If single-instance exclusion is
+    desired operationally, it must be enforced by the userspace loader (flock + O_EXCL pin).
+
+lifecycle_verification:
+  simultaneous_3_prog_attach: "PASS (distinct links, 0 errno drifts across 10,000 4T ops)"
+  clean_detach_link_count: 0
+  post_detach_baseline_parity: "100% identical (50/50/50/50)"
+  reattach_fresh_run_cnt: "PASS (r002_5_rc_delta=1, r004_prctl_rc_delta=1)"
+  acceptance:
+    attachment_semantics_documented: true
+    unexplained_lifecycle_transitions: 0

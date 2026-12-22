@@ -1,0 +1,37 @@
+schema_version: "1.0"
+addendum_id: "R009_1_ADDENDUM_SIEVE_ORACLE_AND_ASSURANCE_HARDENING_002"
+check_id: "S91-15"
+ccf_id: "CCF-08"
+date: "2026-12-22"
+evidence_log: "logs/s91_15_measurement_fault_injection.log"
+
+control_baseline:
+  accepted: true
+  reason: "VALID_CONSERVATION_AND_IDENTITY"
+
+injected_faults:
+  - id: "FI-01_MISSING_OBSERVATION"
+    mutation: "records_consumed truncated by 1 (39999 vs 40000)"
+    accepted: false
+    reason: "REJECT_SUBMISSION_TO_CONSUMED_RESIDUAL"
+  - id: "FI-02_STALE_COUNTER_SNAPSHOT"
+    mutation: "hook_invocations/reservation/submitted read mid-burst (39950 vs 40000 completed triggers)"
+    accepted: false
+    reason: "REJECT_TRIGGER_TO_HOOK_RESIDUAL"
+  - id: "FI-03_DUPLICATED_OBSERVATION"
+    mutation: "records_consumed double-counted by 1 (40001 vs 40000)"
+    accepted: false
+    reason: "REJECT_SUBMISSION_TO_CONSUMED_RESIDUAL"
+  - id: "FI-04_DELAYED_CONSUMER_PENDING"
+    mutation: "records_consumed=39980, records_pending=20 (unquiesced drain)"
+    accepted: false
+    reason: "REJECT_UNQUIESCED_OR_PENDING_RECORDS"
+  - id: "FI-05_MISMATCHED_BTF_IDENTITY"
+    mutation: "btf_sha256 replaced with 64 zeros"
+    accepted: false
+    reason: "REJECT_ARTIFACT_IDENTITY_MISMATCH"
+
+acceptance:
+  total_faults_injected: 5
+  false_pass_under_injected_fault: 0
+  status: "PASS"

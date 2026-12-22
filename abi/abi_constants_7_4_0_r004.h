@@ -1,0 +1,59 @@
+/* SPDX-License-Identifier: MIT */
+/* Single-source 7.4.0 (c912c0c9) S4 (Landlock/Cap/Prctl/Socket) ABI constants for Ingridge Kern R004. */
+#ifndef ABI_CONSTANTS_7_4_0_R004_H
+#define ABI_CONSTANTS_7_4_0_R004_H
+#ifndef __KERNEL__
+#include <stdint.h>
+#endif
+#define IK_CAP_LAST_CAP 40u
+#define IK_CAP_VALID_MASK_64 0x1ffffffffffULL
+#define IK_LANDLOCK_ACCESS_FS_ALL 0x1ffffULL
+#define IK_LANDLOCK_ACCESS_NET_ALL 0xfULL
+#define IK_AF_MAX 46u
+#define IK_AF_UNIX 1u
+#define IK_AF_INET 2u
+#define IK_AF_INET6 10u
+#define IK_AF_NETLINK 16u
+#define IK_AF_VSOCK 40u
+#define IK_SOCK_TYPE_MASK 0xFu
+#define IK_SOCK_CLOEXEC 02000000u
+#define IK_SOCK_NONBLOCK 00004000u
+#define IK_SOL_SOCKET 1u
+#define IK_PR_CAPBSET_DROP 24u
+#define IK_PR_CAPBSET_READ 23u
+#define IK_PR_CAP_AMBIENT 47u
+#define IK_PR_GET_KEEPCAPS 7u
+#define IK_PR_GET_NO_NEW_PRIVS 39u
+#define IK_PR_GET_SECUREBITS 27u
+#define IK_PR_SET_KEEPCAPS 8u
+#define IK_PR_SET_NO_NEW_PRIVS 38u
+#define IK_PR_SET_SECUREBITS 28u
+#define IK_LANDLOCK_ACCESS_NET_BIND_TCP 0x1ULL
+#define IK_LANDLOCK_ACCESS_NET_CONNECT_TCP 0x2ULL
+#define IK_LANDLOCK_ACCESS_NET_BIND_UDP 0x4ULL
+#define IK_LANDLOCK_ACCESS_NET_CONNECT_SEND_UDP 0x8ULL
+#define IK_SOCK_STREAM 1u
+#define IK_SOCK_DGRAM 2u
+#define IK_SOCK_RAW 3u
+#define IK_SOCK_RDM 4u
+#define IK_SOCK_SEQPACKET 5u
+#define IK_SOCK_DCCP 6u
+#define IK_SOCK_PACKET 10u
+#define IK_SO_DEBUG 1u
+#define IK_SO_REUSEADDR 2u
+#define IK_SO_TYPE 3u
+#define IK_SO_ERROR 4u
+#define IK_SO_DONTROUTE 5u
+#define IK_SO_BROADCAST 6u
+#define IK_SO_SNDBUF 7u
+#define IK_SO_RCVBUF 8u
+#define IK_SO_KEEPALIVE 9u
+#define IK_SO_OOBINLINE 10u
+#define IK_SO_LINGER 13u
+#define IK_SO_REUSEPORT 15u
+#define IK_SO_PASSCRED 16u
+#define IK_SO_PEERCRED 17u
+#define IK_SO_RCVTIMEO_OLD 20u
+#define IK_SO_SNDTIMEO_OLD 21u
+#define IK_SO_BINDTODEVICE 25u
+#endif /* ABI_CONSTANTS_7_4_0_R004_H */

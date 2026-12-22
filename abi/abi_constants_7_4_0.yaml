@@ -1,0 +1,64 @@
+schema_version: "1.2"
+reference_upstream_commit: "c912c0c963de8cfd561de2f7711a06eb3a623f6c"
+reference_version: "7.4.0"
+lut_geometry:
+  open_lut_entries: 16384
+  open_lut_bytes_per_entry: 2
+  open_lut_total_bytes: 32768
+  open_lut_total_kib: 32.0
+  resolve_lut_entries: 64
+  resolve_lut_bytes_per_entry: 1
+  resolve_lut_total_bytes: 64
+  combined_total_bytes: 32832
+  combined_total_kib: 32.0625
+  golden_fnv1a_64: "0x44604ed051260915"
+constants:
+  O_ACCMODE: 0x3
+  O_RDONLY: 0x0
+  O_WRONLY: 0x1
+  O_RDWR: 0x2
+  O_CREAT: 0x40
+  O_EXCL: 0x80
+  O_TRUNC: 0x200
+  O_APPEND: 0x400
+  O_NONBLOCK: 0x800
+  O_DSYNC: 0x1000
+  O_DIRECT: 0x4000
+  O_DIRECTORY: 0x10000
+  O_NOFOLLOW: 0x20000
+  O_CLOEXEC: 0x80000
+  __O_SYNC: 0x100000
+  O_PATH: 0x200000
+  __O_TMPFILE: 0x400000
+  O_EMPTYPATH: 0x800000
+  __O_REGULAR: 0x1000000
+  OPENAT2_REGULAR: 0x100000000
+  RESOLVE_NO_XDEV: 0x1
+  RESOLVE_NO_MAGICLINKS: 0x2
+  RESOLVE_NO_SYMLINKS: 0x4
+  RESOLVE_BENEATH: 0x8
+  RESOLVE_IN_ROOT: 0x10
+  RESOLVE_CACHED: 0x20
+  MAY_WRITE: 0x2
+  MAY_READ: 0x4
+  MAY_APPEND: 0x8
+  LOOKUP_FOLLOW: 0x1
+  LOOKUP_DIRECTORY: 0x2
+  LOOKUP_EMPTY: 0x8
+  LOOKUP_CACHED: 0x200
+  LOOKUP_OPEN: 0x10000
+  LOOKUP_CREATE: 0x20000
+  LOOKUP_EXCL: 0x40000
+  LOOKUP_NO_SYMLINKS: 0x1000000
+  LOOKUP_NO_MAGICLINKS: 0x2000000
+  LOOKUP_NO_XDEV: 0x4000000
+  LOOKUP_BENEATH: 0x8000000
+  LOOKUP_IN_ROOT: 0x10000000
+  S_IALLUGO: 0xfff
+  S_IRWXUGO: 0x1ff
+  S_ISVTX: 0x200
+  S_IFDIR: 0x4000
+  S_IFREG: 0x8000
+  EINVAL_NEG: -22
+  EAGAIN_NEG: -11
+  ENOMEM_NEG: -12

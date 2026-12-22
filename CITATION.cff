@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "If you reference Ingridge Kern verification artifacts, please cite this repository."
+title: "Ingridge Kern"
+version: "0.1.0-pre"
+date-released: "2026-12-22"
+license: "MIT"
+repository-code: "https://github.com/YamRail/ingridge-kern"

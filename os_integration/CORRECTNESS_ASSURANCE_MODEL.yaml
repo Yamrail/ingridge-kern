@@ -1,0 +1,118 @@
+schema_version: "1.0"
+spec_id: "CORRECTNESS_ASSURANCE_MODEL"
+addendum_id: "R006_ADDENDUM_CORRECTNESS_ASSURANCE_001"
+project: "Ingridge OS / Ingridge Kern"
+governance:
+  current_status: "HOLD"
+  integration_design_status: "INCOMPLETE"
+  correctness_assurance_status: "UNVERIFIED"
+  final_authority: "HUMAN_ONLY"
+  automatic_promotion: false
+  allow_evidence_substitution: false
+
+core_problem:
+  name: "Correctness Assurance Problem"
+  definition: >-
+    Correctness established for an individual component (Ingridge Kern, Ingridge OS,
+    Sieve, or human authorization) does not transfer to the integrated system.
+    Mutual dependence across trust boundaries can introduce circular assurance claims,
+    common-cause failures, cross-boundary semantic divergences, and unsafe compositions.
+  fundamental_invariant: >-
+    Correct operation of the inner containment environment (Kern) does not prove
+    correctness of the outer control plane (OS). Authorization by the outer control
+    plane does not prove safety of the inner execution environment.
+
+prohibited_inferences:
+  - "Kern PASS implies OS PASS."
+  - "OS PASS implies Kern PASS."
+  - "Sieve PASS implies complete system correctness."
+  - "Valid signature implies safe policy."
+  - "Human approval implies technically correct execution."
+  - "Successful IPC implies valid state interpretation."
+  - "Successful observation implies successful enforcement."
+  - "Absence of detected failure implies absence of failure."
+  - "Independent component verification implies safe composition."
+
+assurance_domains:
+  kern:
+    trust_zone: "Zone 1 (In-Furnace / Kernel-Facing Containment)"
+    responsibilities:
+      - "Kernel-facing containment mechanisms (D1, K1-K3, S4 K4-K7)"
+      - "Deterministic execution boundaries and bounded RCU policy swap"
+      - "Defined syscall and LSM enforcement interfaces"
+      - "Local fail-closed behavior (-EINVAL, -EACCES, -ENOMEM, -EAGAIN)"
+      - "Kernel-side state integrity (FNV-1a-64 / ABI mask verification)"
+    cannot_guarantee:
+      - "Correctness of OS control-plane decisions"
+      - "Validity of human authorization"
+      - "Authenticity of evidence outside its trust boundary"
+      - "Completeness of external observations"
+      - "Correctness of upstream policy generation"
+    independent_evidence_required:
+      - "Pinned 7.4.0 differential parity (KASAN / ASan+UBSan / KCSAN_STRICT)"
+      - "Runtime ABI constant verification and bounded RCU stress receipts"
+
+  os:
+    trust_zone: "Zone 3 (Out-of-Furnace Control Plane)"
+    responsibilities:
+      - "Policy lifecycle governance (ingridge-workbench)"
+      - "Authorization and approval workflow binding"
+      - "Evidence custody and traceability (AtgreSQL)"
+      - "Worker orchestration boundaries (ingridge-gen-os)"
+      - "Controlled unidirectional policy distribution"
+    cannot_guarantee:
+      - "Correct execution of kernel enforcement mechanisms"
+      - "Absence of kernel implementation defects"
+      - "Completeness of kernel-side telemetry (ringbuf drops)"
+      - "Correctness of unverified kernel state transitions"
+    independent_evidence_required:
+      - "Schema-bound IPC contract tests (replay, reorder, truncation, corruption)"
+      - "Artifact-hash-bound approval ledger and signature verification logs"
+
+  sieve:
+    trust_zone: "Zone 3 (Independent Adversarial Verification)"
+    responsibilities:
+      - "Explicit state-space definition"
+      - "Reachability analysis"
+      - "Counterexample discovery across component boundaries"
+      - "Invariant verification (INV-CA-001 through INV-CA-008)"
+      - "Coverage accounting"
+      - "Explicit UNKNOWN preservation"
+    cannot_guarantee:
+      - "Correctness outside the modeled state space"
+      - "Validity of an incorrect reference oracle"
+      - "Absence of defects in unmodeled environmental assumptions"
+      - "Correctness of the Sieve implementation itself"
+    independent_evidence_required:
+      - "Reproducible counterexample traces against naive vs. guarded models"
+      - "Independent oracle cross-checks separated from implementation lineage"
+
+  human:
+    trust_zone: "Zone 3 (HUMAN_ONLY Governance Authority)"
+    responsibilities:
+      - "Final authorization of consequential state transitions"
+      - "Explicit risk acceptance for remaining EXPLICIT_UNKNOWN regions"
+      - "Review of unresolved evidence boundaries and counterexamples"
+      - "Emergency rollback authorization"
+    cannot_guarantee:
+      - "Technical correctness merely through approval"
+      - "Completeness of unavailable or dropped evidence"
+      - "Absence of undiscovered implementation defects"
+    independent_evidence_required:
+      - "Cryptographically bound approval token tied to exact SHA-256, epoch, and config"
+
+assurance_separation_properties:
+  - "Explicit trust boundaries"
+  - "Explicit authority boundaries"
+  - "Independent evidence provenance"
+  - "Non-circular assurance arguments (0 unsupported cycles)"
+  - "Defined failure behavior for all 14 CA-04 scenarios"
+  - "Traceable state transitions"
+  - "Preserved uncertainty (EXPLICIT_UNKNOWN never promoted to PASS)"
+
+critical_findings_closure_criteria:
+  CA-01: { title: "Circular Correctness Assurance", unsupported_assurance_cycles: 0, unresolved_status: "HOLD" }
+  CA-02: { title: "Common-Cause Failure", unexamined_common_cause_dependencies: 0, unresolved_status: "EXPLICIT_UNKNOWN_OR_HOLD" }
+  CA-03: { title: "Cross-Boundary State Interpretation", unexplained_semantic_divergences: 0, unresolved_status: "HOLD" }
+  CA-04: { title: "Failure Detection and Safe Degradation", undefined_failure_behaviors: 0, unresolved_status: "HOLD" }
+  CA-05: { title: "Authorization Is Not Correctness", unbound_approvals: 0, authorization_bypass_paths: 0, unresolved_status: "HOLD" }
