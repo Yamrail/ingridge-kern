@@ -5,6 +5,29 @@
 
 **Ingridge Kern** is an AI-specific containment and deterministic piping appliance layer designed as complementary **Defense in Depth** alongside general-purpose upstream Linux kernels. It is non-competitive with upstream subsystems and keeps all eBPF telemetry hooks strictly **`SHADOW_ONLY`**.
 
+
+## Public Statement (v0.1.0-pre.3)
+
+> We did not build Ingridge Kern to surpass Linux. We built it because operating AI safely requires new execution boundaries while respecting the great foundational engineering that already exists. Both the necessity and the safety of these boundaries remain open to ongoing empirical verification and falsification.
+
+> **日本語（副次）:** 私たちはLinuxを超えるためにIngridge Kernを作ったのではありません。AIを安全に 運用するために、既存の偉大な技術資産を尊重しつつ、新たな実行境界が必要だと 考えたからです。その必要性も、安全性も、今後の実証と反証によって問い続けます。
+
+## Respect for Upstream Maintainers & AI-Only Scope Notice
+
+Ingridge Kern holds the deepest respect for Linus Torvalds and the upstream kernel maintainers who built and continue to safeguard one of the finest pieces of systems engineering ever created for human computing. This project does not compete with, disparage, or seek to outperform the upstream kernel. Because general-purpose kernel paths naturally contain extensive branching surfaces that AI agents can probe and exploit in unintended ways, this layer simply replaces selected boundaries with deterministic, common-index piping. It is not a kernel intended for general human use; it is a specialized kernel layer strictly scoped for AI execution.
+
+### 上流メンテナーへの敬意と AI 専用適用境界（日本語・副次）
+
+Ingridge Kern は、この卓越したカーネルを生み出し、今なお堅守し続けている リーナス・トーバルズ氏および上流メンテナーの皆様への最大限の敬意を前提と しています。本家カーネルと優劣や速度を競う意図は一切ありません。人間が扱う 汎用カーネルとして優れた設計であっても、AI エージェントに使わせるには探索・ 逸脱の遊び場となる分岐が多すぎるため、対象境界を決定論的な「共通添字配管」 へと置き換えたものです。これは人の使うカーネルではなく、AI が使うことのみを 想定したカーネル層です。
+
+## Falsifiable Verification & Lose Conditions
+- Run `python3 tools/falsify_case.py --self-test` to independently falsify `openat2` (`ACC_MODE(3)==6`) and `io_uring` (`opcode=65`) boundaries against a mutated oracle.
+- See [CLAIMS_EVIDENCE_MAP.md](CLAIMS_EVIDENCE_MAP.md) and [docs/ORACLE_DEPENDENCY_GRAPH.yaml](docs/ORACLE_DEPENDENCY_GRAPH.yaml) (`CCF-01` shared ABI constant origin explicitly disclosed).
+- **Lose Conditions:** W1/P1/K6 sequential wins, dynamic `pthread` valley of death, manual 4-way ILP loss (`CE-DEPTH-01`), 4T->8T SMT saturation (`CE-DEPTH-02`), and self-discovered defect history (`CE-R002-ACC3`, `CE-07`, `CE-91-01`, `CE-91-02`).
+- **Eight Preserved `EXPLICIT_UNKNOWN` Items:** `UNK-R007-01`, `UNK-R007-04-OOM`, `UNK-R009_1-ARM64-TRAMPOLINE`, `UNK-R009_1-LIVE-DAEMON-INGEST`, `UNK-R009_1-UNPROJECTED-OPENAT2`, `UNK-R009_1-KERNEL-INTERNAL-SOCK`, `UNK-DEPTH001-PMU-L1D`, `UNK-DEPTH001-EXT-HUMAN-AUDIT`.
+
+---
+
 ## Key Verification Highlights (Assurance Labels Separated)
 - **`LIVE_OBSERVED_PASS`:**
   - `R002.5 v3` (`openat2` shadow telemetry, `CE-91-01` closed): exact 3-oracle conservation `O1 = O2 = O3 = O5 = 40,000` (`0` residuals), 4-thread SMP `lost_updates = 0`, paused-consumer flood `dropped_delta = 18,155` with monotonic latch `36,310`, and full **4,194,309-state** post-ftrace KUnit differential parity (`0` mismatches).

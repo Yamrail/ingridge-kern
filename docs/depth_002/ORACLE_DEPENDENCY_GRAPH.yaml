@@ -1,0 +1,34 @@
+schema_version: "1.0"
+task_id: "YR_INGRIDGE_KERN_DEPTH_002_HOST_RAW_AND_MCAF_GRADE_BUILD"
+date: "2026-12-23"
+governance_status: "HOLD"
+human_gate: "HUMAN_ONLY"
+
+common_cause_failure_disclosures:
+  CCF-01:
+    title: "Shared ABI Constant Origin (Explicitly Disclosed — Never Hidden)"
+    severity: "HIGH"
+    mechanism: >
+      Single-source ABI manifests (abi/abi_constants_7_4_0*.yaml, .h, .rs) are generated from
+      one pinned Linux 7.4.0 reference checkout (c912c0c963de8cfd561de2f7711a06eb3a623f6c).
+      Therefore, Python, Rust, and C cores share that ABI constant origin. Agreement between
+      Rust and C cores alone does NOT prove upstream kernel ABI equivalence.
+    independent_mitigation: >
+      Live in-kernel KUnit differential verification compiles against the real Linux 7.4.0
+      kernel headers and executes against real build_open_flags(), IORING_OP_LAST, CAP_LAST_CAP,
+      and AF_MAX (S91-02 / S92-07). Any ABI drift in abi/ is caught immediately by the kernel
+      compiler/runtime (as previously proved when R002 caught ACC_MODE(3)==6).
+  CCF-06_to_CCF-13_inherited:
+    - "CCF-06: Ftrace/trampoline substrate coupling (mitigated by post-ftrace KUnit S91-02 & S92-07)"
+    - "CCF-07: Shared BPF map accounting blindness (mitigated by O1/O2/O3/O4/O5 cross-check & R002.5 v3)"
+    - "CCF-08..CCF-13: Correlated oracle separation, exact conservation equations, CCF-11 multi-link reclassification, CCF-12 pinned preconditions, CCF-13 simulator vs live separation."
+
+oracle_edges:
+  correlated_never_promoted_as_independent:
+    - { pair: ["Rust LUT core", "C LUT core"], shared_dependency: "CCF-01 shared abi_constants_7_4_0* origin" }
+    - { pair: ["O2 bpf run_cnt", "O3 bpf total_events"], shared_dependency: "Same BPF trampoline/tracepoint dispatch" }
+    - { pair: ["O3 bpf total_events", "O4 bpf dropped_events"], shared_dependency: "Same BPF program & PERCPU_ARRAY map" }
+  genuinely_independent_checks:
+    - { pair: ["abi/ manifests", "Live Linux 7.4.0 KUnit headers & build_open_flags()"], basis: "Independent upstream kernel source compilation & execution" }
+    - { pair: ["atg-boundary-engine Rust crate", "independent_oracle_verifier.py"], basis: "Clean-room Python re-implementation sharing 0 Rust code" }
+    - { pair: ["S7_benchmark_raw.jsonl", "S8_benchmark_summary.jsonl"], basis: "Independent Python recomputation from raw per-iteration samples (0.0 drift)" }

@@ -1,0 +1,15 @@
+schema_version: '1.0'
+task_id: YR_INGRIDGE_KERN_DEPTH_002_HOST_MCAF_FALSIFIABLE_BUILD
+phase: PHASE_0_HOST_BASELINE_LOCK_AND_LIVE_DIFF
+github_repo: Yamrail/ingridge-kern
+github_commit: 90fe2ec1bda732664dcb8489445b40ca086af6f8
+github_blob_count: 127
+hf_dataset: YamRail/ingridge-kern-bench
+hf_revision: f29182d1a404fc85d714fda025961613794e1956
+hf_file_count: 56
+shared_paths_count: 55
+github_only_count: 72
+hf_only_paths:
+- SYNC_MANIFEST.yaml
+note: HF is a strictly unidirectional read-only mirror excluding core/, harnesses/,
+  tools/, and .github/. HF-only files are SYNC_MANIFEST.yaml and dataset README.md.

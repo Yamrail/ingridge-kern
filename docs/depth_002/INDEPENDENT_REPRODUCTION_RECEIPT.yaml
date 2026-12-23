@@ -1,0 +1,7 @@
+schema_version: "1.0"
+task_id: "YR_INGRIDGE_KERN_DEPTH_002_HOST_MCAF_FALSIFIABLE_BUILD"
+independent_checks:
+  - "tools/verify_oracle_independence.py: S8_benchmark_summary independently recomputed from 2,756 S7 raw rows (0.0 drift); CCF-01 explicitly disclosed"
+  - "tools/falsify_case.py --self-test: positive ALLOW, CE-01 REJECT_EINVAL, sqe_op=65 REJECT, and 2 mutated-oracle FALSIFIED_FAIL verified live"
+  - "DEPTH-001 independent_oracle_verifier.py: 0.0 stat drift on 2,000 raw Rust samples (0 shared Rust code)"
+external_human_review_status: "PENDING_HUMAN_ONLY (HOLD)"

@@ -1,0 +1,8 @@
+schema_version: "1.0"
+task_id: "YR_INGRIDGE_KERN_DEPTH_002_HOST_MCAF_FALSIFIABLE_BUILD"
+host_cpu: "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz (4 cores / 8 threads)"
+host_os: "Windows 11 + WSL2 Ubuntu 24.04.5 LTS (Linux 6.18.58.1-microsoft-standard-WSL2)"
+virtualization: "wsl (bare-metal PMU & FPU crossover preserved as EXPLICIT_UNKNOWN)"
+vm_kernel: "Linux 7.4.0-gc912c0c963de QEMU x86_64 (-smp 4, CONFIG_DYNAMIC_FTRACE_WITH_DIRECT_CALLS=y)"
+rust_toolchain: "rustc 1.100.1 / cargo 1.100.1"
+c_compiler: "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"

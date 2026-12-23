@@ -1,0 +1,13 @@
+schema_version: '1.0'
+staged_hf_mirror_files: 14
+staged_github_primary_files: 4
+nine_jsonl_row_counts:
+  state_space_dimensions: 11
+  state_space_receipts: 4
+  verification_vectors: 10
+  adversarial_probes: 12
+  counterexample_ledger: 7
+  oracle_validation: 5
+  benchmark_raw: 2756
+  benchmark_summary: 15
+  explicit_unknown_register: 8
